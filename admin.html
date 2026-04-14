@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zestloo Admin — Link Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #FAFAFB; }
+    .admin-container { max-width: 600px; margin: 4rem auto; padding: 2.5rem; background: var(--surface); border-radius: 24px; box-shadow: 0 12px 32px rgba(0,0,0,0.05); border: 1px solid var(--border); }
+    .admin-title { font-family: 'Playfair Display', serif; font-size: 28px; margin-bottom: 2rem; text-align: center; color: var(--text-1); }
+    
+    .editor-section { display: none; margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--border); animation: fadeIn 0.4s ease; }
+    
+    .result-box { display: none; margin-top: 2rem; padding: 1.5rem; background: var(--green-bg); border: 1px solid #86EFAC; border-radius: 16px; text-align: center; }
+    .result-link { font-size: 14px; color: var(--green); word-break: break-all; margin-bottom: 1rem; font-weight: 600; padding: 1rem; background: white; border-radius: 8px; border: 1px dashed #4ADE80; }
+    .loader { display:none; font-size: 14px; color: #E65100; margin-top: 12px; font-weight: 600; text-align: center; }
+    
+    .tiny-label { font-size: 12px; color: var(--text-2); font-weight: 600; margin-bottom: 6px; display: block; }
+    
+    @keyframes fadeIn { from {opacity:0; transform:translateY(10px);} to {opacity:1; transform:translateY(0);} }
+  </style>
+</head>
+<body>
+  <!-- ========== SIMPLE ADMIN HEADER ========== -->
+  <header style="background: white; border-bottom: 1px solid var(--border); padding: 1.5rem 2rem; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.02);">
+    <div>
+      <h2 style="margin:0; font-size:20px; color:#111; letter-spacing:-0.5px;">Zestloo Admin Dashboard</h2>
+      <span style="font-size:12px; color:var(--text-3); font-weight:600; text-transform:uppercase;">Internal Tool</span>
+    </div>
+    <a href="index.html" style="font-size: 14px; color: var(--amber); text-decoration: none; font-weight: 600; background: #FDF5FC; padding: 8px 16px; border-radius: 8px;">&larr; Back to Website</a>
+  </header>
+
+  <div class="admin-container">
+    <h1 class="admin-title">Amazon Link Generator</h1>
+    <p style="text-align:center; color:var(--text-2); font-size:14px; margin-bottom:2rem;">Paste your Amazon link below. Due to Amazon's bot protection, auto-fetch may occasionally pull incorrect image metadata. You can correct it below.</p>
+    
+    <form id="generatorForm" class="contact-form">
+      <div class="form-group">
+        <label>Enter Amazon Affiliate Link</label>
+        <div class="input-wrap">
+          <input type="url" id="pAffiliate" required placeholder="https://amazon.com/dp/..." style="padding: 1rem;" />
+        </div>
+      </div>
+      
+      <button type="submit" id="generateBtn" class="cta-btn" style="width:100%; border:none; cursor:pointer; margin-top:1rem; padding: 1.25rem; font-size: 16px;">Fetch & Generate Link</button>
+      <div id="fetchLoader" class="loader">Extracting Amazon product data... Please wait...</div>
+    </form>
+
+    <!-- EDITABLE DATA SECTION -->
+    <div id="editorSection" class="editor-section">
+      <p style="font-size: 14px; color: var(--text-2); margin-bottom: 1.5rem; text-align: center; font-weight: 600;">
+        Review Extracted Data <span style="font-weight:400;">(Edit if Amazon blocked the scraper)</span>
+      </p>
+
+      <div class="form-group" style="margin-bottom: 1rem;">
+        <label class="tiny-label">Product Title</label>
+        <div class="input-wrap">
+          <input type="text" id="pTitle" required />
+        </div>
+      </div>
+      
+      <div class="form-group" style="margin-bottom: 1rem;">
+        <label class="tiny-label">Image URL</label>
+        <div class="input-wrap">
+          <input type="url" id="pImg" required />
+        </div>
+      </div>
+      
+      <div class="form-group" style="margin-bottom: 1rem;">
+        <label class="tiny-label">Description (Optional)</label>
+        <div class="input-wrap">
+          <input type="text" id="pDesc" />
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULT BOX -->
+    <div id="resultBox" class="result-box">
+      <p style="font-size:14px; color:#166534; margin-bottom:0.75rem; font-weight:600;">Your dynamic link is ready to copy!</p>
+      <div id="resultLink" class="result-link"></div>
+      <button id="copyBtn" class="copy-btn" style="width:100%; justify-content:center; padding:0.75rem; background:white;">Copy Link to Clipboard</button>
+    </div>
+  </div>
+
+  <script>
+    let currentPayload = { title: "", desc: "", img: "", url: "" };
+
+    function updateFinalLink() {
+      // Encode Payload to Base64
+      const encodedStr = btoa(encodeURIComponent(JSON.stringify(currentPayload)));
+      
+      // Build final URL
+      const pathArr = window.location.href.split('/');
+      pathArr.pop(); 
+      const baseUrl = pathArr.join('/');
+      const generatedLink = baseUrl + '/index.html?data=' + encodedStr;
+      
+      document.getElementById('resultLink').textContent = generatedLink;
+    }
+
+    // Attach real-time listeners so if user edits inputs, the link magically updates
+    document.getElementById('pTitle').addEventListener('input', (e) => { currentPayload.title = e.target.value; updateFinalLink(); });
+    document.getElementById('pImg').addEventListener('input', (e) =>   { currentPayload.img = e.target.value; updateFinalLink(); });
+    document.getElementById('pDesc').addEventListener('input', (e) =>  { currentPayload.desc = e.target.value; updateFinalLink(); });
+
+    document.getElementById('generatorForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      const url = document.getElementById('pAffiliate').value;
+      if(!url || !url.includes('amazon')) {
+        alert("Please enter a valid Amazon link.");
+        return;
+      }
+      
+      const btn = document.getElementById('generateBtn');
+      const loader = document.getElementById('fetchLoader');
+      const resultBox = document.getElementById('resultBox');
+      const editorSection = document.getElementById('editorSection');
+      
+      // Reset UI state
+      btn.disabled = true;
+      btn.textContent = "Processing...";
+      resultBox.style.display = 'none';
+      editorSection.style.display = 'none';
+      loader.style.display = 'block';
+      loader.textContent = "Extracting Amazon product data... Please wait...";
+      loader.style.color = "#E65100";
+
+      let fetchedTitle = "";
+      let fetchedImg = "";
+      let fetchedDesc = "";
+
+      try {
+        const response = await fetch('http://localhost:3000/fetch-product', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: url })
+        });
+        
+        const data = await response.json();
+        
+        if (!response.ok) {
+           throw new Error(data.error || "Backend failed to fetch");
+        }
+
+        fetchedTitle = data.title || "";
+        fetchedImg = data.image || "";
+        fetchedDesc = data.description || "";
+
+        loader.textContent = "✓ Extraction complete.";
+        loader.style.color = "#10B981";
+      } catch(err) {
+        console.error("Auto-fetch failed", err);
+        loader.textContent = "⚠ Auto-fetch failed (" + err.message + "). Please enter details manually.";
+        loader.style.color = "#DC2626";
+      }
+
+      // Populate payload & inputs using strictly real data
+      currentPayload.title = fetchedTitle;
+      currentPayload.img = fetchedImg;
+      currentPayload.desc = fetchedDesc;
+      currentPayload.url = url;
+
+      document.getElementById('pTitle').value = currentPayload.title;
+      document.getElementById('pImg').value = currentPayload.img;
+      document.getElementById('pDesc').value = currentPayload.desc;
+
+      // Unhide UI
+      setTimeout(() => {
+        editorSection.style.display = 'block';
+        resultBox.style.display = 'block';
+        updateFinalLink();
+        
+        btn.disabled = false;
+        btn.textContent = "Fetch Another Link";
+        loader.style.display = 'none';
+        
+        // Let user see the editor clearly
+        editorSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 1000);
+      
+    });
+
+    // COPY LOGIC
+    document.getElementById('copyBtn').addEventListener('click', function() {
+      const link = document.getElementById('resultLink').textContent;
+      navigator.clipboard.writeText(link).then(() => {
+        const btn = document.getElementById('copyBtn');
+        btn.textContent = 'Copied Successfully!';
+        btn.style.background = '#DCFCE7';
+        btn.style.color = '#166534';
+        setTimeout(() => {
+          btn.textContent = 'Copy Link to Clipboard';
+          btn.style.background = 'white';
+          btn.style.color = '';
+        }, 2000);
+      });
+    });
+  </script>
+</body>
+</html>
