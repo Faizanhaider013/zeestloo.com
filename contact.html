@@ -22,13 +22,10 @@
       <div class="f-search"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="text" placeholder="Search products..." /></div>
       <div class="f-actions"><div class="f-globe"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="fill:#38BDF8"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/><path d="M2 12h20"/></svg></div></div>
     </div>
+    
     <div class="f-subnav">
-      <a href="index.html">Electronics & Gadgets <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></a>
-      <a href="index.html">Home, Kitchen & Living <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></a>
-      <a href="index.html">Fashion & Lifestyle <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></a>
-      <a href="index.html">Beauty & Personal Care <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></a>
-      <a href="index.html">Health & Household <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></a>
-      <a href="index.html" style="color: #8A3B7D;">See All <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></a>
+      <a href="index.html">Home</a>
+      <a href="contact.html" style="color: #8A3B7D;">Contact Us <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
     </div>
   </header>
 
@@ -44,19 +41,19 @@
       <div class="form-group">
         <label for="name">Name</label>
         <div class="input-wrap">
-          <input type="text" id="name" placeholder="Your Name" required />
+          <input type="text" id="name" name="name" placeholder="Your Name" required />
         </div>
       </div>
       <div class="form-group">
         <label for="email">Email</label>
         <div class="input-wrap">
-          <input type="email" id="email" placeholder="you@example.com" required />
+          <input type="email" id="email" name="email" placeholder="you@example.com" required />
         </div>
       </div>
       <div class="form-group">
         <label for="message">Message</label>
         <div class="input-wrap" style="height: auto; padding: 0;">
-          <textarea id="message" rows="5" placeholder="How can we help you?" style="width: 100%; border: none; background: transparent; font-family: var(--font-body); font-size: 14px; color: var(--text-1); outline: none; resize: vertical; padding: 14px;" required></textarea>
+          <textarea id="message" name="message" rows="5" placeholder="How can we help you?" style="width: 100%; border: none; background: transparent; font-family: var(--font-body); font-size: 14px; color: var(--text-1); outline: none; resize: vertical; padding: 14px;" required></textarea>
         </div>
       </div>
       <button type="submit" class="cta-btn" style="width: 100%; margin-top: 1rem; border:none; cursor: pointer;">Send Message</button>
@@ -92,5 +89,44 @@
       </div>
     </div>
   </footer>
+
+  <script>
+    // Paste the URL from Google Apps Script below
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbw_WhqTsXiftDQfR6Wm3SsQ7ANY0cUCSw-AZPsc4pofUJg2bbOm6u37bVgvoQgi8Yhj/exec'; 
+    const form = document.querySelector('.contact-form');
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      
+      const btn = form.querySelector('button[type="submit"]');
+      const originalText = btn.innerText;
+      btn.innerText = 'Sending...';
+      btn.disabled = true;
+
+      if (!scriptURL) {
+        alert('Please add your Google Apps Script URL (line ~100) to connect the form.');
+        btn.innerText = originalText;
+        btn.disabled = false;
+        return;
+      }
+
+      fetch(scriptURL, { 
+        method: 'POST', 
+        body: new FormData(form) 
+      })
+      .then(response => {
+        alert('Success! Your message has been sent.');
+        form.reset();
+        btn.innerText = originalText;
+        btn.disabled = false;
+      })
+      .catch(error => {
+        console.error('Error!', error.message);
+        alert('Oops! Something went wrong. Please try again.');
+        btn.innerText = originalText;
+        btn.disabled = false;
+      });
+    });
+  </script>
 </body>
 </html>

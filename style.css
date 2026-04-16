@@ -795,10 +795,10 @@ body {
 .f-actions { display: flex; align-items: center; gap: 12px; }
 .f-globe { width: 36px; height: 36px; border-radius: 8px; border: 1px solid #eee; display: flex; align-items: center; justify-content: center; color: #666; background: #fafafa; }
 
-/* FREETICLE SUBNAV */
-.f-subnav { display: flex; align-items: center; justify-content: center; gap: 2.5rem; padding: 1.25rem 2rem; max-width: 1400px; margin: 0 auto; flex-wrap: wrap; }
-.f-subnav a { color: #444; font-weight: 600; font-size: 14px; text-decoration: none; display: flex; align-items: center; gap: 6px; transition: 0.2s; }
-.f-subnav a:hover { color: var(--amber); }
+.f-subnav { display: flex; align-items: center; justify-content: center; gap: 1.5rem; padding: 1.25rem 2rem; max-width: 1400px; margin: 0 auto; flex-wrap: wrap; }
+.f-subnav a { color: #444; font-weight: 600; font-size: 16px; padding: 10px 20px; border-radius: 99px; text-decoration: none; display: flex; align-items: center; gap: 6px; transition: all 0.2s ease; }
+.f-subnav a:hover { color: var(--amber); background-color: #fafafa; }
+
 
 @media (max-width: 1024px) {
   .f-search { display: none; }
@@ -830,9 +830,9 @@ body {
     .btn-login:hover { background: #fdf5fc; }
 
     /* FREETICLE SUBNAV */
-    .f-subnav { display: flex; align-items: center; justify-content: center; gap: 2.5rem; padding: 1.25rem 2rem; max-width: 1400px; margin: 0 auto; flex-wrap: wrap; }
-    .f-subnav a { color: #444; font-weight: 600; font-size: 14px; text-decoration: none; display: flex; align-items: center; gap: 6px; transition: 0.2s; }
-    .f-subnav a:hover { color: #8A3B7D; }
+    .f-subnav { display: flex; align-items: center; justify-content: center; gap: 1.5rem; padding: 1.25rem 2rem; max-width: 1400px; margin: 0 auto; flex-wrap: wrap; }
+    .f-subnav a { color: #444; font-weight: 600; font-size: 16px; padding: 10px 20px; border-radius: 99px; text-decoration: none; display: flex; align-items: center; gap: 6px; transition: all 0.2s ease; }
+    .f-subnav a:hover { color: #8A3B7D; background-color: #FDF5FC; }
 
     /* FREETICLE HERO */
     .f-hero { position: relative; padding: 6rem 5% 8rem 5%; background: #ffffff; overflow: hidden; display: flex; align-items: center; justify-content: space-between; max-width: 1400px; margin: 0 auto; gap: 4rem; }
@@ -845,6 +845,22 @@ body {
     .t-purple { color: #8A3B7D; }
     .t-slate { color: #5B6A7F; }
     .f-desc { font-size: 1.15rem; color: #555; line-height: 1.6; max-width: 500px; font-weight: 500; }
+    
+    .f-hero-affiliate-box {
+      background: #ffffff;
+      border: 1px solid #d1b4cd;
+      border-radius: 8px;
+      padding: 16px;
+      margin-top: 1.5rem;
+      max-width: 520px;
+      font-size: 13.5px;
+      color: #333;
+      line-height: 1.6;
+      box-shadow: 0 10px 30px rgba(138,59,125,0.08); /* slight purple glow */
+      position: relative;
+      z-index: 5;
+    }
+    .f-hero-affiliate-box strong { color: #8A3B7D; font-weight: 700; }
 
     .f-hero-cards { flex: 0.9; position: relative; z-index: 2; display: flex; flex-direction: column; gap: 1.5rem; }
     .f-card { background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(250,245,252,0.95)); border: 2px solid rgba(138,59,125,0.15); border-radius: 24px; padding: 2rem; display: flex; gap: 1.5rem; align-items: flex-start; box-shadow: 0 24px 48px -12px rgba(138,59,125,0.1); backdrop-filter: blur(10px); }
@@ -882,4 +898,124 @@ body {
     .premium-cta:hover { transform: translateY(-4px); box-shadow: 0 20px 32px rgba(138,59,125,0.4); background: #733068; }
 
     @keyframes entryFadeUp { 0% { opacity: 0; transform: translateY(40px) scale(0.98); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+
+    /* ZESTLOO PREMIUM FOOTER */
+    .f-dark-footer {
+      background-color: #231020; /* Deep rich purple to match #8A3B7D brand */
+      color: #dfcfdc;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      padding: 4.5rem 5% 2.5rem;
+      border-top: 1px solid #43223d;
+      margin-top: 4rem;
+    }
+
+    .f-footer-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 4rem;
+      margin-bottom: 4rem;
+    }
+
+    .f-footer-brand {
+      max-width: 480px;
+    }
+
+    .f-footer-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 2rem;
+      text-decoration: none;
+    }
+
+    .f-footer-logo svg {
+      width: 44px;
+      height: 44px;
+      fill: #ffffff;
+    }
+
+    .f-footer-logo-text-wrap {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .f-footer-logo-text {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 28px;
+      font-weight: 400;
+      line-height: 1;
+      color: #ffffff;
+      letter-spacing: -0.5px;
+    }
+
+    .f-footer-logo-sub {
+      font-size: 9px;
+      font-weight: 600;
+      color: #d1b4cd;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .f-footer-desc {
+      font-size: 15px;
+      line-height: 1.7;
+      margin-bottom: 1.5rem;
+      color: #dfcfdc;
+    }
+
+    .f-footer-affiliate {
+      font-size: 13px;
+      line-height: 1.6;
+      color: #bfa3bd;
+    }
+    .f-footer-affiliate strong {
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .f-footer-col h4 {
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+    }
+
+    .f-footer-col ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .f-footer-col a {
+      color: #dfcfdc;
+      text-decoration: none;
+      font-size: 15px;
+      transition: color 0.2s;
+    }
+    .f-footer-col a:hover {
+      color: #ffffff;
+    }
+
+    .f-footer-bottom {
+      max-width: 1400px;
+      margin: 0 auto;
+      text-align: center;
+      padding-top: 2.5rem;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      font-size: 14px;
+      color: #bfa3bd;
+    }
+
+    @media (max-width: 900px) {
+      .f-footer-container {
+        grid-template-columns: 1fr;
+        gap: 2.5rem;
+      }
+    }
   </style>
