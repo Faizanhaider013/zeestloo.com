@@ -101,8 +101,11 @@
     </section>
 
     <!-- ========== DYNAMIC PRODUCTS FEED ========== -->
-    <section id="dynamicProductsFeed" class="premium-product-container" style="display:none; flex-direction: column; gap: 3rem; padding-top: 0;">
-      <!-- Product cards will be injected here -->
+    <section id="dynamicProductsFeed" style="display:none; padding: 4rem 5%; max-width: 1400px; margin: 0 auto;">
+      <div class="latest-showcase">
+        <div id="showcaseMain" class="showcase-main"></div>
+        <div id="showcaseSide" class="showcase-side"></div>
+      </div>
     </section>
 
     <!-- ========== ARTICLES SECTION (Always shown at bottom) ========== -->
@@ -265,46 +268,126 @@
       const urlParams = new URLSearchParams(window.location.search);
       const idParam = urlParams.get('id');
       const feedContainer = document.getElementById('dynamicProductsFeed');
+      const showcaseMain = document.getElementById('showcaseMain');
+      const showcaseSide = document.getElementById('showcaseSide');
 
       function renderProducts(productsList) {
         if (!productsList || productsList.length === 0) return;
         
-        feedContainer.style.display = 'flex';
-        feedContainer.innerHTML = ''; // Clear container
+        feedContainer.style.display = 'block';
+        showcaseMain.innerHTML = ''; 
+        showcaseSide.innerHTML = '';
         
-        // Render newest first
-        productsList.slice().reverse().forEach(product => {
-          const cardHtml = `
-            <div class="premium-card">
-              <div class="premium-image-box">
-                <img src="${product.img || product.image || 'placeholder.svg'}" alt="${product.title || 'Product Offer'}" />
-              </div>
-              <div class="premium-content">
-                <div class="exclusive-badge">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-                  Featured Deal
-                </div>
-                <h1 class="premium-title">${product.title || 'Exclusive Product Offer'}</h1>
-                <p class="premium-desc">${product.desc || product.description || ''}</p>
-                <a href="${product.url || '#'}" target="_blank" rel="noopener noreferrer" class="premium-cta">
-                  View on Amazon
-                  <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        // Setup copy function in global scope
+        if (!window.copyProductLink) {
+          window.copyProductLink = function(id, btnElement) {
+            const url = new URL(window.location.href);
+            url.searchParams.set('product', id);
+            navigator.clipboard.writeText(url.href).then(() => {
+              const originalHTML = btnElement.innerHTML;
+              btnElement.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+              btnElement.style.borderColor = '#15803D';
+              setTimeout(() => { 
+                btnElement.innerHTML = originalHTML; 
+                btnElement.style.borderColor = '';
+              }, 2000);
+            });
+          };
+        }
+
+        // Take only the newest 6 products
+        let displayProducts = productsList.slice(0, 6);
+        
+        const mainProd = displayProducts[0];
+        const mainId = mainProd.id || Math.random().toString(36).substr(2, 6);
+        showcaseMain.innerHTML = `
+          <div class="main-card" id="prod-${mainId}">
+            <div class="main-badge">Latest</div>
+            <img src="${mainProd.img || mainProd.image || 'placeholder.svg'}" alt="${mainProd.title}" class="main-img" />
+            <div class="main-content">
+              <h2 class="main-title">${mainProd.title || 'Exclusive Product'}</h2>
+              <div class="btn-group">
+                <a href="${mainProd.url || '#'}" target="_blank" rel="noopener noreferrer" class="main-btn">
+                  Buy Now
                 </a>
+                <button onclick="copyProductLink('${mainId}', this)" class="share-btn" title="Copy Link">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+                </button>
               </div>
             </div>
-          `;
-          feedContainer.insertAdjacentHTML('beforeend', cardHtml);
-        });
+          </div>
+        `;
+
+        // Side Products (Index 1 to 5)
+        for (let i = 1; i < displayProducts.length; i++) {
+          const sideProd = displayProducts[i];
+          const sideId = sideProd.id || Math.random().toString(36).substr(2, 6);
+          showcaseSide.insertAdjacentHTML('beforeend', `
+            <div class="side-card" id="prod-${sideId}">
+              <div class="side-img-box">
+                <img src="${sideProd.img || sideProd.image || 'placeholder.svg'}" alt="${sideProd.title}" />
+              </div>
+              <div class="side-content">
+                <h3 class="side-title">${sideProd.title || 'Product Offer'}</h3>
+                <div class="side-btn-group">
+                  <a href="${sideProd.url || '#'}" target="_blank" rel="noopener noreferrer" class="side-btn">
+                    Buy Now
+                  </a>
+                  <button onclick="copyProductLink('${sideId}', this)" class="side-share-btn" title="Copy Link">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `);
+        }
+        
+        // Handle URL parameter auto-scroll
+        const productParam = urlParams.get('product');
+        if (productParam) {
+          setTimeout(() => {
+            const targetCard = document.getElementById('prod-' + productParam);
+            if (targetCard) {
+              targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              targetCard.classList.add('highlight-card');
+              // Optional: remove highlight class after animation finishes
+              setTimeout(() => targetCard.classList.remove('highlight-card'), 2500);
+            }
+          }, 300); // Slight delay to ensure DOM is fully painted
+        }
       }
 
-      // Fetch products database
+      // Helper to load local products
+      function getLocalProducts() {
+        try {
+          return JSON.parse(localStorage.getItem('zestloo_products') || '[]');
+        } catch(e) {
+          return [];
+        }
+      }
+
+      // Fetch products database from server
       fetch('products.json')
-        .then(res => res.json())
+        .then(res => {
+          if (!res.ok) throw new Error("Network response was not ok");
+          return res.json();
+        })
         .then(products => {
-          renderProducts(products);
+          // Merge server products and local products (prioritize local for freshest local edits)
+          let localProducts = getLocalProducts();
+          let merged = [...localProducts];
+          
+          products.forEach(p => {
+            if (!merged.find(lp => lp.url === p.url)) {
+              merged.push(p);
+            }
+          });
+          
+          renderProducts(merged);
         })
         .catch(err => {
-          console.error("Failed to fetch products.json", err);
+          console.log("Running in local mode, fetching from localStorage...");
+          renderProducts(getLocalProducts());
         });
     });
   </script>

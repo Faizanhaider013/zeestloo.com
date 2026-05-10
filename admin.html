@@ -135,28 +135,46 @@
     let currentPayload = { title: "", desc: "", img: "", url: "" };
 
     async function updateFinalLink() {
+      // 1. SAVE TO LOCALSTORAGE (Primary fallback & local state)
+      try {
+        let localProducts = JSON.parse(localStorage.getItem('zestloo_products') || '[]');
+        let existingIndex = localProducts.findIndex(p => p.url === currentPayload.url);
+        
+        // Give it an ID if it doesn't have one
+        if (!currentPayload.id) {
+          currentPayload.id = Math.random().toString(36).substr(2, 6);
+        }
+
+        if (existingIndex >= 0) {
+          localProducts.splice(existingIndex, 1);
+        }
+        localProducts.unshift(currentPayload); // add to front (latest)
+        localProducts = localProducts.slice(0, 6); // Keep only latest 6 products
+        localStorage.setItem('zestloo_products', JSON.stringify(localProducts));
+      } catch(e) {
+        console.error('LocalStorage save failed:', e);
+      }
+
+      // Prepare UI for success
+      const pathArr = window.location.href.split('/');
+      pathArr.pop(); 
+      const baseUrl = pathArr.join('/');
+      const generatedLink = baseUrl + '/index.html';
+      document.getElementById('resultLink').href = generatedLink;
+
+      // 2. SAVE TO BACKEND (For persistent multi-device support, if server is running)
       try {
         const response = await fetch('http://localhost:3000/save-product', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(currentPayload)
         });
-        
         const data = await response.json();
-        if (data.success) {
-          const pathArr = window.location.href.split('/');
-          pathArr.pop(); 
-          const baseUrl = pathArr.join('/');
-          const generatedLink = baseUrl + '/index.html';
-          
-          document.getElementById('resultLink').href = generatedLink;
-          // Keep the text as "View Storefront" but we will use the href for copying
-        } else {
-          alert('Error: ' + (data.error || 'Failed to save product'));
+        if (!data.success) {
+          console.warn('Backend warning:', data.error);
         }
       } catch (err) {
-        console.error('Failed to save product:', err);
-        alert('Failed to connect to local server. Make sure server.js is running.');
+        console.log('Running in local/static mode. Products saved to localStorage successfully.');
       }
     }
 

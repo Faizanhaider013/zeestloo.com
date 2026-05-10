@@ -113,18 +113,21 @@ app.post('/save-product', (req, res) => {
   }
 
   // Check if product already exists by URL
-  let existingProduct = products.find(p => p.url === data.url);
+  let existingIndex = products.findIndex(p => p.url === data.url);
   let id;
-  if (existingProduct) {
-    id = existingProduct.id;
-    // Update existing
-    Object.assign(existingProduct, data);
+  
+  if (existingIndex >= 0) {
+    id = products[existingIndex].id;
+    data.id = id;
+    products.splice(existingIndex, 1);
   } else {
     // Generate unique short ID
     id = Math.random().toString(36).substr(2, 6);
     data.id = id;
-    products.push(data);
   }
+  
+  products.unshift(data);
+  products = products.slice(0, 6);
 
   try {
     fs.writeFileSync(dbPath, JSON.stringify(products, null, 2));

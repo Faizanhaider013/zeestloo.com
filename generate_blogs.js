@@ -123,6 +123,14 @@ const header = `<!DOCTYPE html>
     
     <h2><span>05.</span> The Final Verdict</h2>
     <p>[[VERDICT]]</p>
+
+    <div class="disclosure-box" style="margin-top: 3rem;">
+      <div class="disclosure-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+        Affiliate Disclosure
+      </div>
+      <p>As an Amazon Associate, I earn from qualifying purchases. This means if you click on an affiliate link and purchase the item, I will receive an affiliate commission at no extra cost to you. This helps support the website.</p>
+    </div>
   </section>
 
   <footer class="f-dark-footer">
@@ -137,6 +145,9 @@ const header = `<!DOCTYPE html>
         </a>
         <p class="f-footer-desc">
           Unearth exceptional products and unbeatable deals. We meticulously handpick top-rated items so you can shop with ultimate confidence and ease.
+        </p>
+        <p class="f-footer-affiliate">
+          <strong>Affiliate Disclosure:</strong> We participate in affiliate marketing programs, including the Amazon Associates program, and may earn a commission from qualifying purchases at no additional cost to you. Product availability is subject to change.
         </p>
       </div>
       
