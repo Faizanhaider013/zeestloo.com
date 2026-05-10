@@ -100,30 +100,9 @@
       </div>
     </section>
 
-    <!-- ========== STATE 2: DYNAMIC PRODUCT LANDING (Shown if generated link payload supplied) ========== -->
-    <section id="dynamicProductHero" class="premium-product-container" style="display:none;">
-      <div class="premium-card">
-        
-        <div class="premium-image-box">
-          <img id="dImg" src="placeholder.svg" alt="Product Offer" />
-        </div>
-        
-        <div class="premium-content">
-          <div class="exclusive-badge">
-            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-            Featured Deal
-          </div>
-          
-          <h1 id="dTitle" class="premium-title">Loading Product...</h1>
-          <p id="dDesc" class="premium-desc">Decrypting product details for your exclusive view.</p>
-          
-          <a id="dLink" href="#" target="_blank" rel="noopener noreferrer" class="premium-cta">
-            View Current Deal
-            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-          </a>
-        </div>
-
-      </div>
+    <!-- ========== DYNAMIC PRODUCTS FEED ========== -->
+    <section id="dynamicProductsFeed" class="premium-product-container" style="display:none; flex-direction: column; gap: 3rem; padding-top: 0;">
+      <!-- Product cards will be injected here -->
     </section>
 
     <!-- ========== ARTICLES SECTION (Always shown at bottom) ========== -->
@@ -284,28 +263,49 @@
   <script>
     document.addEventListener("DOMContentLoaded", function() {
       const urlParams = new URLSearchParams(window.location.search);
-      const dataParam = urlParams.get('data');
+      const idParam = urlParams.get('id');
+      const feedContainer = document.getElementById('dynamicProductsFeed');
 
-      if (dataParam) {
-        document.getElementById('defaultHero').style.display = 'none';
+      function renderProducts(productsList) {
+        if (!productsList || productsList.length === 0) return;
         
-        try {
-          const decoded = JSON.parse(decodeURIComponent(atob(dataParam)));
-          
-          document.getElementById('dTitle').textContent = decoded.title || 'Exclusive Product Offer';
-          document.getElementById('dDesc').textContent = decoded.desc || '';
-          document.getElementById('dImg').src = decoded.img || 'placeholder.svg';
-          
-          const linkElem = document.getElementById('dLink');
-          linkElem.href = decoded.url || '#';
-          
-          document.title = decoded.title + " - Featured Deal | Zestloo";
-          document.getElementById('dynamicProductHero').style.display = 'block';
-        } catch (e) {
-          console.error("Decoding payload failed", e);
-          document.getElementById('defaultHero').style.display = 'flex';
-        }
+        feedContainer.style.display = 'flex';
+        feedContainer.innerHTML = ''; // Clear container
+        
+        // Render newest first
+        productsList.slice().reverse().forEach(product => {
+          const cardHtml = `
+            <div class="premium-card">
+              <div class="premium-image-box">
+                <img src="${product.img || product.image || 'placeholder.svg'}" alt="${product.title || 'Product Offer'}" />
+              </div>
+              <div class="premium-content">
+                <div class="exclusive-badge">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                  Featured Deal
+                </div>
+                <h1 class="premium-title">${product.title || 'Exclusive Product Offer'}</h1>
+                <p class="premium-desc">${product.desc || product.description || ''}</p>
+                <a href="${product.url || '#'}" target="_blank" rel="noopener noreferrer" class="premium-cta">
+                  View on Amazon
+                  <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </a>
+              </div>
+            </div>
+          `;
+          feedContainer.insertAdjacentHTML('beforeend', cardHtml);
+        });
       }
+
+      // Fetch products database
+      fetch('products.json')
+        .then(res => res.json())
+        .then(products => {
+          renderProducts(products);
+        })
+        .catch(err => {
+          console.error("Failed to fetch products.json", err);
+        });
     });
   </script>
 </body>

@@ -1,6 +1,8 @@
 const express = require('express');
 const axios = require('axios');
 const cors = require('cors');
+const fs = require('fs');
+const path = require('path');
 
 const app = express();
 const PORT = 3000;
@@ -94,7 +96,46 @@ app.post('/fetch-product', async (req, res) => {
   }
 });
 
+app.post('/save-product', (req, res) => {
+  const data = req.body;
+  if (!data || !data.url) {
+    return res.status(400).json({ error: 'Product data and URL are required' });
+  }
+
+  const dbPath = path.join(__dirname, 'products.json');
+  let products = [];
+  if (fs.existsSync(dbPath)) {
+    try {
+      products = JSON.parse(fs.readFileSync(dbPath, 'utf8'));
+    } catch (e) {
+      console.error("Error reading products.json", e);
+    }
+  }
+
+  // Check if product already exists by URL
+  let existingProduct = products.find(p => p.url === data.url);
+  let id;
+  if (existingProduct) {
+    id = existingProduct.id;
+    // Update existing
+    Object.assign(existingProduct, data);
+  } else {
+    // Generate unique short ID
+    id = Math.random().toString(36).substr(2, 6);
+    data.id = id;
+    products.push(data);
+  }
+
+  try {
+    fs.writeFileSync(dbPath, JSON.stringify(products, null, 2));
+    res.json({ success: true, id: id });
+  } catch (e) {
+    console.error("Error saving to products.json", e);
+    res.status(500).json({ error: 'Failed to save product data locally' });
+  }
+});
+
 app.listen(PORT, () => {
   console.log(`Backend is running at http://localhost:${PORT}`);
-  console.log(`Remember to add your API key on line 10 of server.js!`);
+  console.log(`Remember to add your API key on line 12 of server.js!`);
 });

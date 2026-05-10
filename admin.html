@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Zestloo Admin — Link Generator</title>
+  <title>Zestloo Admin — Product Dashboard</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
@@ -15,7 +15,7 @@
     .editor-section { display: none; margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--border); animation: fadeIn 0.4s ease; }
     
     .result-box { display: none; margin-top: 2rem; padding: 1.5rem; background: var(--green-bg); border: 1px solid #86EFAC; border-radius: 16px; text-align: center; }
-    .result-link { font-size: 14px; color: var(--green); word-break: break-all; margin-bottom: 1rem; font-weight: 600; padding: 1rem; background: white; border-radius: 8px; border: 1px dashed #4ADE80; }
+    .result-link { font-size: 14px; color: var(--green); word-break: break-all; margin-bottom: 1rem; font-weight: 600; padding: 1rem; background: white; border-radius: 8px; border: 1px dashed #4ADE80; display: inline-block; text-decoration: none; }
     .loader { display:none; font-size: 14px; color: #E65100; margin-top: 12px; font-weight: 600; text-align: center; }
     
     .tiny-label { font-size: 12px; color: var(--text-2); font-weight: 600; margin-bottom: 6px; display: block; }
@@ -34,8 +34,8 @@
   </header>
 
   <div class="admin-container">
-    <h1 class="admin-title">Amazon Link Generator</h1>
-    <p style="text-align:center; color:var(--text-2); font-size:14px; margin-bottom:2rem;">Paste your Amazon link below. Due to Amazon's bot protection, auto-fetch may occasionally pull incorrect image metadata. You can correct it below.</p>
+    <h1 class="admin-title">Amazon Product Publisher</h1>
+    <p style="text-align:center; color:var(--text-2); font-size:14px; margin-bottom:2rem;">Paste your Amazon link below to instantly publish it to the storefront.</p>
     
     <form id="generatorForm" class="contact-form">
       <div class="form-group">
@@ -45,7 +45,7 @@
         </div>
       </div>
       
-      <button type="submit" id="generateBtn" class="cta-btn" style="width:100%; border:none; cursor:pointer; margin-top:1rem; padding: 1.25rem; font-size: 16px;">Fetch & Generate Link</button>
+      <button type="submit" id="generateBtn" class="cta-btn" style="width:100%; border:none; cursor:pointer; margin-top:1rem; padding: 1.25rem; font-size: 16px;">Fetch & Publish Product</button>
       <div id="fetchLoader" class="loader">Extracting Amazon product data... Please wait...</div>
     </form>
 
@@ -75,13 +75,15 @@
           <input type="text" id="pDesc" />
         </div>
       </div>
+
+      <button id="saveManualBtn" class="cta-btn" style="width:100%; justify-content:center; padding:1rem; background:var(--text-1); color:white; border:none; border-radius:12px; margin-top:1rem; cursor:pointer;">Save Manual Changes</button>
     </div>
 
     <!-- RESULT BOX -->
     <div id="resultBox" class="result-box">
-      <p style="font-size:14px; color:#166534; margin-bottom:0.75rem; font-weight:600;">Your dynamic link is ready to copy!</p>
-      <div id="resultLink" class="result-link"></div>
-      <button id="copyBtn" class="copy-btn" style="width:100%; justify-content:center; padding:0.75rem; background:white;">Copy Link to Clipboard</button>
+      <p style="font-size:14px; color:#166534; margin-bottom:0.75rem; font-weight:600;">Product successfully published to the storefront!</p>
+      <a id="resultLink" href="index.html" class="result-link" target="_blank">View Storefront (index.html)</a>
+      <button id="copyBtn" class="copy-btn" style="width:100%; justify-content:center; padding:0.75rem; background:white;">Copy Storefront Link</button>
     </div>
   </div>
 
@@ -132,23 +134,39 @@
   <script>
     let currentPayload = { title: "", desc: "", img: "", url: "" };
 
-    function updateFinalLink() {
-      // Encode Payload to Base64
-      const encodedStr = btoa(encodeURIComponent(JSON.stringify(currentPayload)));
-      
-      // Build final URL
-      const pathArr = window.location.href.split('/');
-      pathArr.pop(); 
-      const baseUrl = pathArr.join('/');
-      const generatedLink = baseUrl + '/index.html?data=' + encodedStr;
-      
-      document.getElementById('resultLink').textContent = generatedLink;
+    async function updateFinalLink() {
+      try {
+        const response = await fetch('http://localhost:3000/save-product', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(currentPayload)
+        });
+        
+        const data = await response.json();
+        if (data.success) {
+          const pathArr = window.location.href.split('/');
+          pathArr.pop(); 
+          const baseUrl = pathArr.join('/');
+          const generatedLink = baseUrl + '/index.html';
+          
+          document.getElementById('resultLink').href = generatedLink;
+          // Keep the text as "View Storefront" but we will use the href for copying
+        } else {
+          alert('Error: ' + (data.error || 'Failed to save product'));
+        }
+      } catch (err) {
+        console.error('Failed to save product:', err);
+        alert('Failed to connect to local server. Make sure server.js is running.');
+      }
     }
 
-    // Attach real-time listeners so if user edits inputs, the link magically updates
-    document.getElementById('pTitle').addEventListener('input', (e) => { currentPayload.title = e.target.value; updateFinalLink(); });
-    document.getElementById('pImg').addEventListener('input', (e) =>   { currentPayload.img = e.target.value; updateFinalLink(); });
-    document.getElementById('pDesc').addEventListener('input', (e) =>  { currentPayload.desc = e.target.value; updateFinalLink(); });
+    // Manual Save Logic
+    document.getElementById('saveManualBtn').addEventListener('click', () => {
+      currentPayload.title = document.getElementById('pTitle').value;
+      currentPayload.img = document.getElementById('pImg').value;
+      currentPayload.desc = document.getElementById('pDesc').value;
+      updateFinalLink();
+    });
 
     document.getElementById('generatorForm').addEventListener('submit', async function(e) {
       e.preventDefault();
@@ -219,7 +237,7 @@
         updateFinalLink();
         
         btn.disabled = false;
-        btn.textContent = "Fetch Another Link";
+        btn.textContent = "Publish Another Product";
         loader.style.display = 'none';
         
         // Let user see the editor clearly
@@ -230,14 +248,14 @@
 
     // COPY LOGIC
     document.getElementById('copyBtn').addEventListener('click', function() {
-      const link = document.getElementById('resultLink').textContent;
+      const link = document.getElementById('resultLink').href;
       navigator.clipboard.writeText(link).then(() => {
         const btn = document.getElementById('copyBtn');
         btn.textContent = 'Copied Successfully!';
         btn.style.background = '#DCFCE7';
         btn.style.color = '#166534';
         setTimeout(() => {
-          btn.textContent = 'Copy Link to Clipboard';
+          btn.textContent = 'Copy Storefront Link';
           btn.style.background = 'white';
           btn.style.color = '';
         }, 2000);
