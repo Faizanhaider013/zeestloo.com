@@ -370,6 +370,17 @@
         }
       }
 
+      // ==============================
+      // STEP 1: Immediately render localStorage products (instant, same device)
+      // ==============================
+      const localProducts = getLocalProducts();
+      if (localProducts.length > 0) {
+        renderProducts(localProducts);
+      }
+
+      // ==============================
+      // STEP 2: Try Firebase Real-time Listener (cloud sync, all devices)
+      // ==============================
       function fallbackFetch() {
         fetch('products.json?t=' + Date.now(), { cache: 'no-store' })
           .then(res => {
@@ -377,8 +388,8 @@
             return res.json();
           })
           .then(products => {
-            let localProducts = getLocalProducts();
-            let merged = [...localProducts];
+            let local = getLocalProducts();
+            let merged = [...local];
             
             products.forEach(p => {
               if (!merged.find(lp => (lp.url && lp.url === p.url) || (lp.id && p.id && lp.id === p.id) || (lp.title && lp.title === p.title))) {
@@ -386,22 +397,14 @@
               }
             });
             
-            renderProducts(merged);
+            if (merged.length > 0) renderProducts(merged);
           })
           .catch(err => {
-            console.log("Running in local mode, fetching from localStorage...");
-            renderProducts(getLocalProducts());
+            // Already rendered localStorage above, so just log
+            console.log("products.json not available, using localStorage only.");
           });
       }
 
-      // Initialize auto-polling for users without Firebase config
-      setInterval(() => {
-        if (!window.firebaseInitializedSuccessfully) {
-           fallbackFetch();
-        }
-      }, 5000);
-
-      // Try Firebase Real-time Listener first
       try {
         if (!db) throw new Error("Firebase DB is undefined.");
 
@@ -422,18 +425,25 @@
           
           if(liveProducts.length > 0) {
             renderProducts(liveProducts);
-          } else {
-            fallbackFetch();
           }
+          // If Firebase has 0 products, keep showing localStorage (already rendered)
         }, (error) => {
           console.error("Firebase subscription error:", error);
           fallbackFetch();
         });
         
       } catch(err) {
-        console.warn("Firebase init failed, using fallback polling:", err.message);
+        console.warn("Firebase not available:", err.message);
         fallbackFetch();
       }
+
+      // STEP 3: Re-check localStorage every 3 seconds for same-device instant sync
+      setInterval(() => {
+        if (!window.firebaseInitializedSuccessfully) {
+          const fresh = getLocalProducts();
+          if (fresh.length > 0) renderProducts(fresh);
+        }
+      }, 3000);
     });
   </script>
 </body>
