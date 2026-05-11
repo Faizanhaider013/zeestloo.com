@@ -83,7 +83,7 @@
         </div>
       </div>
 
-      <button id="saveManualBtn" class="cta-btn" style="width:100%; justify-content:center; padding:1rem; background:var(--text-1); color:white; border:none; border-radius:12px; margin-top:1rem; cursor:pointer;">Save Manual Changes</button>
+      <button id="saveManualBtn" class="cta-btn" style="width:100%; justify-content:center; padding:1rem; background:var(--primary); color:white; border:none; border-radius:12px; margin-top:1rem; cursor:pointer; font-weight:700; font-size:16px;">Publish Product to Website</button>
     </div>
 
     <!-- RESULT BOX -->
@@ -145,7 +145,7 @@
 
     window.updateFinalLink = async function() {
       if (!currentPayload.title || !currentPayload.url || !currentPayload.img) {
-        alert("Cannot publish: Product Title, Affiliate Link, and Image URL are missing. Please fill them out manually and click 'Save Manual Changes'.");
+        alert("Cannot publish: Product Title, Affiliate Link, and Image URL are missing. Please fill them out and click 'Publish Product to Website'.");
         return;
       }
 
