@@ -11,12 +11,13 @@ import { getFirestore, collection, addDoc, query, orderBy, limit, onSnapshot, se
 // ==========================================
 
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyClsiYrVkdUZ5Dgk3n2LwlGW9k3roiKdWM",
+  authDomain: "zeestloo.firebaseapp.com",
+  projectId: "zeestloo",
+  storageBucket: "zeestloo.firebasestorage.app",
+  messagingSenderId: "50957839258",
+  appId: "1:50957839258:web:6e1624af017f6f0c6ba823",
+  measurementId: "G-V1P6Z3ZXGK"
 };
 
 let app, db;
