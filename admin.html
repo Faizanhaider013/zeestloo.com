@@ -34,63 +34,48 @@
   </header>
 
   <div class="admin-container">
-    <h1 class="admin-title">Amazon Product Publisher</h1>
-    <p style="text-align:center; color:var(--text-2); font-size:14px; margin-bottom:2rem;">Paste your Amazon link below to instantly publish it to the storefront.</p>
-    
-    <form id="generatorForm" class="contact-form">
-      <div class="form-group">
-        <label>Enter Amazon Affiliate Link</label>
-        <div class="input-wrap">
-          <input type="url" id="pAffiliate" required placeholder="https://amazon.com/dp/..." style="padding: 1rem;" />
-        </div>
-      </div>
-      
-      <button type="submit" id="generateBtn" class="cta-btn" style="width:100%; border:none; cursor:pointer; margin-top:1rem; padding: 1.25rem; font-size: 16px;">Fetch & Publish Product</button>
-      <div id="fetchLoader" class="loader">Extracting Amazon product data... Please wait...</div>
-    </form>
+    <h1 class="admin-title">Publish a New Product</h1>
+    <p style="text-align:center; color:var(--text-2); font-size:14px; margin-bottom:2rem;">Fill in the product details below and click <strong>Publish</strong>. It will instantly appear on the storefront for everyone.</p>
 
-    <!-- EDITABLE DATA SECTION -->
-    <div id="editorSection" class="editor-section">
-      <p style="font-size: 14px; color: var(--text-2); margin-bottom: 1.5rem; text-align: center; font-weight: 600;">
-        Review Extracted Data <span style="font-weight:400;">(Edit if Amazon blocked the scraper)</span>
-      </p>
+    <!-- SUCCESS BANNER -->
+    <div id="resultBox" class="result-box" style="display:none; margin-bottom:2rem;">
+      <p style="font-size:15px; color:#166534; margin-bottom:0.75rem; font-weight:700;">✅ Product published successfully!</p>
+      <a id="resultLink" href="index.html" class="result-link" target="_blank">View Storefront →</a>
+      <button id="copyBtn" class="copy-btn" style="width:100%; justify-content:center; padding:0.75rem; background:white; margin-top:0.5rem;">Copy Storefront Link</button>
+    </div>
 
+    <!-- PRODUCT FORM -->
+    <div id="productForm">
       <div class="form-group" style="margin-bottom: 1rem;">
         <label class="tiny-label">Product Title (Required)</label>
         <div class="input-wrap">
-          <input type="text" id="pTitle" required placeholder="Enter product name..." />
+          <input type="text" id="pTitle" placeholder="Enter product name..." />
         </div>
       </div>
       
       <div class="form-group" style="margin-bottom: 1rem;">
-        <label class="tiny-label">Affiliate/Product Link (Required)</label>
+        <label class="tiny-label">Affiliate / Buy Now Link (Required)</label>
         <div class="input-wrap">
-          <input type="url" id="pUrl" required placeholder="https://amazon.com/dp/..." />
+          <input type="url" id="pUrl" placeholder="https://amazon.com/dp/..." />
         </div>
       </div>
       
       <div class="form-group" style="margin-bottom: 1rem;">
-        <label class="tiny-label">Image URL (Required)</label>
+        <label class="tiny-label">Product Image URL (Required)</label>
         <div class="input-wrap">
-          <input type="url" id="pImg" required placeholder="https://.../image.jpg" />
+          <input type="url" id="pImg" placeholder="https://.../image.jpg" />
         </div>
       </div>
       
-      <div class="form-group" style="margin-bottom: 1rem;">
+      <div class="form-group" style="margin-bottom: 1.5rem;">
         <label class="tiny-label">Product Description (Optional)</label>
         <div class="input-wrap">
           <textarea id="pDesc" rows="4" style="width:100%; padding:0.75rem; border:1px solid var(--border); border-radius:var(--radius-sm); font-family:inherit; resize:vertical;" placeholder="Enter an optional product description..."></textarea>
         </div>
       </div>
 
-      <button id="saveManualBtn" class="cta-btn" style="width:100%; justify-content:center; padding:1rem; background:var(--primary); color:white; border:none; border-radius:12px; margin-top:1rem; cursor:pointer; font-weight:700; font-size:16px;">Publish Product to Website</button>
-    </div>
-
-    <!-- RESULT BOX -->
-    <div id="resultBox" class="result-box">
-      <p style="font-size:14px; color:#166534; margin-bottom:0.75rem; font-weight:600;">Product successfully published to the storefront!</p>
-      <a id="resultLink" href="index.html" class="result-link" target="_blank">View Storefront (index.html)</a>
-      <button id="copyBtn" class="copy-btn" style="width:100%; justify-content:center; padding:0.75rem; background:white;">Copy Storefront Link</button>
+      <button id="publishBtn" style="width:100%; padding:1.1rem; background:var(--primary); color:white; border:none; border-radius:12px; cursor:pointer; font-weight:700; font-size:17px; letter-spacing:0.3px; box-shadow: 0 4px 16px rgba(230,81,0,0.25); transition: all 0.2s;">Publish Product to Website</button>
+      <div id="publishStatus" style="display:none; text-align:center; margin-top:1rem; font-size:14px; font-weight:600; color:var(--primary);"></div>
     </div>
   </div>
 
@@ -141,178 +126,92 @@
   <script type="module">
     import { db, collection, addDoc, serverTimestamp } from './firebase-config.js';
 
-    let currentPayload = { title: "", desc: "", img: "", url: "" };
+    const publishBtn = document.getElementById('publishBtn');
+    const publishStatus = document.getElementById('publishStatus');
+    const resultBox = document.getElementById('resultBox');
 
-    window.updateFinalLink = async function() {
-      if (!currentPayload.title || !currentPayload.url || !currentPayload.img) {
-        alert("Cannot publish: Product Title, Affiliate Link, and Image URL are missing. Please fill them out and click 'Publish Product to Website'.");
+    publishBtn.addEventListener('click', async () => {
+      const title = document.getElementById('pTitle').value.trim();
+      const url   = document.getElementById('pUrl').value.trim();
+      const img   = document.getElementById('pImg').value.trim();
+      const desc  = document.getElementById('pDesc').value.trim();
+
+      if (!title || !url || !img) {
+        publishStatus.style.display = 'block';
+        publishStatus.style.color = '#DC2626';
+        publishStatus.textContent = '⚠ Please fill in Product Title, Affiliate Link, and Image URL.';
         return;
       }
 
-      if (!currentPayload.id) {
-        currentPayload.id = Math.random().toString(36).substr(2, 6);
-      }
+      // Disable button while saving
+      publishBtn.disabled = true;
+      publishBtn.textContent = 'Publishing...';
+      publishStatus.style.display = 'none';
+      resultBox.style.display = 'none';
 
-      // 1. SAVE TO CLOUD DATABASE (Firebase)
+      const product = {
+        id: Math.random().toString(36).substr(2, 8),
+        title,
+        url,
+        img,
+        desc,
+      };
+
+      // 1. Save to Firebase (cloud sync across all devices)
+      let cloudSaved = false;
       if (db) {
         try {
-          await addDoc(collection(db, "products"), {
-            ...currentPayload,
-            createdAt: serverTimestamp()
-          });
-          console.log("Successfully saved to cloud database!");
+          await addDoc(collection(db, 'products'), { ...product, createdAt: serverTimestamp() });
+          cloudSaved = true;
         } catch (e) {
-          console.error("Cloud database save failed:", e);
+          console.error('Firebase save failed:', e);
         }
       }
 
-      // 2. SAVE TO LOCALSTORAGE (Fallback & Local Cache)
+      // 2. Always save to localStorage as local cache/fallback
       try {
-        let localProducts = JSON.parse(localStorage.getItem('zestloo_products') || '[]');
-        let existingIndex = localProducts.findIndex(p => p.url === currentPayload.url);
-        
-        if (existingIndex >= 0) {
-          localProducts.splice(existingIndex, 1);
-        }
-        localProducts.unshift(currentPayload);
-        localProducts = localProducts.slice(0, 40); // Keep latest 40 products
-        localStorage.setItem('zestloo_products', JSON.stringify(localProducts));
-      } catch(e) {
-        console.error('LocalStorage save failed:', e);
-      }
+        let local = JSON.parse(localStorage.getItem('zestloo_products') || '[]');
+        local = local.filter(p => p.url !== product.url); // remove duplicate
+        local.unshift(product);
+        local = local.slice(0, 40);
+        localStorage.setItem('zestloo_products', JSON.stringify(local));
+      } catch (e) {}
 
-      // Prepare UI for success
-      const pathArr = window.location.href.split('/');
-      pathArr.pop(); 
-      const baseUrl = pathArr.join('/');
-      const generatedLink = baseUrl + '/index.html';
-      document.getElementById('resultLink').href = generatedLink;
+      // 3. Show success UI
+      const baseUrl = window.location.href.replace('admin.html', '');
+      const storefrontLink = baseUrl + 'index.html';
+      document.getElementById('resultLink').href = storefrontLink;
+      document.getElementById('resultLink').textContent = 'View Storefront →';
 
-      // 2. SAVE TO BACKEND (For persistent multi-device support, if server is running)
-      try {
-        const response = await fetch('http://localhost:3000/save-product', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(currentPayload)
-        });
-        const data = await response.json();
-        if (!data.success) {
-          console.warn('Backend warning:', data.error);
-        }
-      } catch (err) {
-        console.log('Running in local/static mode. Products saved to localStorage successfully.');
-      }
-      
-      // Show the success box so the user knows the manual save worked
-      document.getElementById('resultBox').style.display = 'block';
-      alert("Product successfully published! You can view it on the storefront.");
-    }
+      resultBox.style.display = 'block';
+      resultBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
-    // Manual Save Logic
-    document.getElementById('saveManualBtn').addEventListener('click', () => {
-      currentPayload.title = document.getElementById('pTitle').value;
-      currentPayload.url = document.getElementById('pUrl').value;
-      currentPayload.img = document.getElementById('pImg').value;
-      currentPayload.desc = document.getElementById('pDesc').value;
-      window.updateFinalLink();
+      publishStatus.style.display = 'block';
+      publishStatus.style.color = '#166534';
+      publishStatus.textContent = cloudSaved
+        ? '✅ Product saved to cloud database — visible on all devices instantly!'
+        : '✅ Product saved locally. Open Storefront to see it. (Cloud sync pending)';
+
+      // Reset form
+      publishBtn.disabled = false;
+      publishBtn.textContent = 'Publish Another Product';
+      document.getElementById('pTitle').value = '';
+      document.getElementById('pUrl').value = '';
+      document.getElementById('pImg').value = '';
+      document.getElementById('pDesc').value = '';
     });
 
-    document.getElementById('generatorForm').addEventListener('submit', async function(e) {
-      e.preventDefault();
-      
-      const url = document.getElementById('pAffiliate').value;
-      if(!url || !url.includes('amazon')) {
-        alert("Please enter a valid Amazon link.");
-        return;
-      }
-      
-      const btn = document.getElementById('generateBtn');
-      const loader = document.getElementById('fetchLoader');
-      const resultBox = document.getElementById('resultBox');
-      const editorSection = document.getElementById('editorSection');
-      
-      // Reset UI state
-      btn.disabled = true;
-      btn.textContent = "Processing...";
-      resultBox.style.display = 'none';
-      editorSection.style.display = 'none';
-      loader.style.display = 'block';
-      loader.textContent = "Extracting Amazon product data... Please wait...";
-      loader.style.color = "#E65100";
-
-      let fetchedTitle = "";
-      let fetchedImg = "";
-      let fetchedDesc = "";
-
-      try {
-        const response = await fetch('http://localhost:3000/fetch-product', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ url: url })
-        });
-        
-        const data = await response.json();
-        
-        if (!response.ok) {
-           throw new Error(data.error || "Backend failed to fetch");
-        }
-
-        fetchedTitle = data.title || "";
-        fetchedImg = data.image || "";
-        fetchedDesc = data.description || "";
-
-        loader.textContent = "✓ Extraction complete.";
-        loader.style.color = "#10B981";
-      } catch(err) {
-        console.error("Auto-fetch failed", err);
-        loader.textContent = "⚠ Auto-fetch failed (" + err.message + "). Please enter details manually.";
-        loader.style.color = "#DC2626";
-      }
-
-      // Populate payload & inputs using strictly real data
-      currentPayload.title = fetchedTitle;
-      currentPayload.img = fetchedImg;
-      currentPayload.desc = fetchedDesc;
-      currentPayload.url = url;
-
-      document.getElementById('pTitle').value = currentPayload.title;
-      document.getElementById('pUrl').value = currentPayload.url;
-      document.getElementById('pImg').value = currentPayload.img;
-      document.getElementById('pDesc').value = currentPayload.desc;
-
-      // Unhide UI
-      setTimeout(() => {
-        editorSection.style.display = 'block';
-        
-        if (currentPayload.title && currentPayload.img && currentPayload.url) {
-           resultBox.style.display = 'block';
-           window.updateFinalLink();
-        } else {
-           resultBox.style.display = 'none';
-        }
-        
-        btn.disabled = false;
-        btn.textContent = "Publish Another Product";
-        loader.style.display = 'none';
-        
-        // Let user see the editor clearly
-        editorSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 1000);
-      
-    });
-
-    // COPY LOGIC
+    // COPY BUTTON
     document.getElementById('copyBtn').addEventListener('click', function() {
       const link = document.getElementById('resultLink').href;
       navigator.clipboard.writeText(link).then(() => {
-        const btn = document.getElementById('copyBtn');
-        btn.textContent = 'Copied Successfully!';
-        btn.style.background = '#DCFCE7';
-        btn.style.color = '#166534';
+        this.textContent = 'Copied!';
+        this.style.background = '#DCFCE7';
+        this.style.color = '#166534';
         setTimeout(() => {
-          btn.textContent = 'Copy Storefront Link';
-          btn.style.background = 'white';
-          btn.style.color = '';
+          this.textContent = 'Copy Storefront Link';
+          this.style.background = 'white';
+          this.style.color = '';
         }, 2000);
       });
     });
