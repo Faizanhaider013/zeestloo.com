@@ -202,6 +202,10 @@
       } catch (err) {
         console.log('Running in local/static mode. Products saved to localStorage successfully.');
       }
+      
+      // Show the success box so the user knows the manual save worked
+      document.getElementById('resultBox').style.display = 'block';
+      alert("Product successfully published! You can view it on the storefront.");
     }
 
     // Manual Save Logic
