@@ -56,23 +56,30 @@
       </p>
 
       <div class="form-group" style="margin-bottom: 1rem;">
-        <label class="tiny-label">Product Title</label>
+        <label class="tiny-label">Product Title (Required)</label>
         <div class="input-wrap">
-          <input type="text" id="pTitle" required />
+          <input type="text" id="pTitle" required placeholder="Enter product name..." />
         </div>
       </div>
       
       <div class="form-group" style="margin-bottom: 1rem;">
-        <label class="tiny-label">Image URL</label>
+        <label class="tiny-label">Affiliate/Product Link (Required)</label>
         <div class="input-wrap">
-          <input type="url" id="pImg" required />
+          <input type="url" id="pUrl" required placeholder="https://amazon.com/dp/..." />
         </div>
       </div>
       
       <div class="form-group" style="margin-bottom: 1rem;">
-        <label class="tiny-label">Description (Optional)</label>
+        <label class="tiny-label">Image URL (Required)</label>
         <div class="input-wrap">
-          <input type="text" id="pDesc" />
+          <input type="url" id="pImg" required placeholder="https://.../image.jpg" />
+        </div>
+      </div>
+      
+      <div class="form-group" style="margin-bottom: 1rem;">
+        <label class="tiny-label">Product Description (Optional)</label>
+        <div class="input-wrap">
+          <textarea id="pDesc" rows="4" style="width:100%; padding:0.75rem; border:1px solid var(--border); border-radius:var(--radius-sm); font-family:inherit; resize:vertical;" placeholder="Enter an optional product description..."></textarea>
         </div>
       </div>
 
@@ -131,25 +138,44 @@
     </div>
   </footer>
 
-  <script>
+  <script type="module">
+    import { db, collection, addDoc, serverTimestamp } from './firebase-config.js';
+
     let currentPayload = { title: "", desc: "", img: "", url: "" };
 
-    async function updateFinalLink() {
-      // 1. SAVE TO LOCALSTORAGE (Primary fallback & local state)
+    window.updateFinalLink = async function() {
+      if (!currentPayload.title || !currentPayload.url || !currentPayload.img) {
+        alert("Cannot publish: Product Title, Affiliate Link, and Image URL are missing. Please fill them out manually and click 'Save Manual Changes'.");
+        return;
+      }
+
+      if (!currentPayload.id) {
+        currentPayload.id = Math.random().toString(36).substr(2, 6);
+      }
+
+      // 1. SAVE TO CLOUD DATABASE (Firebase)
+      if (db) {
+        try {
+          await addDoc(collection(db, "products"), {
+            ...currentPayload,
+            createdAt: serverTimestamp()
+          });
+          console.log("Successfully saved to cloud database!");
+        } catch (e) {
+          console.error("Cloud database save failed:", e);
+        }
+      }
+
+      // 2. SAVE TO LOCALSTORAGE (Fallback & Local Cache)
       try {
         let localProducts = JSON.parse(localStorage.getItem('zestloo_products') || '[]');
         let existingIndex = localProducts.findIndex(p => p.url === currentPayload.url);
         
-        // Give it an ID if it doesn't have one
-        if (!currentPayload.id) {
-          currentPayload.id = Math.random().toString(36).substr(2, 6);
-        }
-
         if (existingIndex >= 0) {
           localProducts.splice(existingIndex, 1);
         }
-        localProducts.unshift(currentPayload); // add to front (latest)
-        localProducts = localProducts.slice(0, 6); // Keep only latest 6 products
+        localProducts.unshift(currentPayload);
+        localProducts = localProducts.slice(0, 40); // Keep latest 40 products
         localStorage.setItem('zestloo_products', JSON.stringify(localProducts));
       } catch(e) {
         console.error('LocalStorage save failed:', e);
@@ -181,9 +207,10 @@
     // Manual Save Logic
     document.getElementById('saveManualBtn').addEventListener('click', () => {
       currentPayload.title = document.getElementById('pTitle').value;
+      currentPayload.url = document.getElementById('pUrl').value;
       currentPayload.img = document.getElementById('pImg').value;
       currentPayload.desc = document.getElementById('pDesc').value;
-      updateFinalLink();
+      window.updateFinalLink();
     });
 
     document.getElementById('generatorForm').addEventListener('submit', async function(e) {
@@ -245,14 +272,20 @@
       currentPayload.url = url;
 
       document.getElementById('pTitle').value = currentPayload.title;
+      document.getElementById('pUrl').value = currentPayload.url;
       document.getElementById('pImg').value = currentPayload.img;
       document.getElementById('pDesc').value = currentPayload.desc;
 
       // Unhide UI
       setTimeout(() => {
         editorSection.style.display = 'block';
-        resultBox.style.display = 'block';
-        updateFinalLink();
+        
+        if (currentPayload.title && currentPayload.img && currentPayload.url) {
+           resultBox.style.display = 'block';
+           window.updateFinalLink();
+        } else {
+           resultBox.style.display = 'none';
+        }
         
         btn.disabled = false;
         btn.textContent = "Publish Another Product";

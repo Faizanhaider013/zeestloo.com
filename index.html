@@ -263,7 +263,9 @@
     </div>
   </footer>
 
-  <script>
+  <script type="module">
+    import { db, collection, query, orderBy, limit, onSnapshot } from './firebase-config.js';
+
     document.addEventListener("DOMContentLoaded", function() {
       const urlParams = new URLSearchParams(window.location.search);
       const idParam = urlParams.get('id');
@@ -295,8 +297,8 @@
           };
         }
 
-        // Take only the newest 6 products
-        let displayProducts = productsList.slice(0, 6);
+        let displayProducts = productsList.filter(p => p && (p.title || p.img || p.image)).slice(0, 40);
+        if (displayProducts.length === 0) return;
         
         const mainProd = displayProducts[0];
         const mainId = mainProd.id || Math.random().toString(36).substr(2, 6);
@@ -306,6 +308,7 @@
             <img src="${mainProd.img || mainProd.image || 'placeholder.svg'}" alt="${mainProd.title}" class="main-img" />
             <div class="main-content">
               <h2 class="main-title">${mainProd.title || 'Exclusive Product'}</h2>
+              ${(mainProd.desc || mainProd.description) ? `<p class="main-desc">${mainProd.desc || mainProd.description}</p>` : ''}
               <div class="btn-group">
                 <a href="${mainProd.url || '#'}" target="_blank" rel="noopener noreferrer" class="main-btn">
                   Buy Now
@@ -329,6 +332,7 @@
               </div>
               <div class="side-content">
                 <h3 class="side-title">${sideProd.title || 'Product Offer'}</h3>
+                ${(sideProd.desc || sideProd.description) ? `<p class="side-desc">${sideProd.desc || sideProd.description}</p>` : ''}
                 <div class="side-btn-group">
                   <a href="${sideProd.url || '#'}" target="_blank" rel="noopener noreferrer" class="side-btn">
                     Buy Now
@@ -366,29 +370,70 @@
         }
       }
 
-      // Fetch products database from server
-      fetch('products.json')
-        .then(res => {
-          if (!res.ok) throw new Error("Network response was not ok");
-          return res.json();
-        })
-        .then(products => {
-          // Merge server products and local products (prioritize local for freshest local edits)
-          let localProducts = getLocalProducts();
-          let merged = [...localProducts];
-          
-          products.forEach(p => {
-            if (!merged.find(lp => lp.url === p.url)) {
-              merged.push(p);
-            }
+      function fallbackFetch() {
+        fetch('products.json?t=' + Date.now(), { cache: 'no-store' })
+          .then(res => {
+            if (!res.ok) throw new Error("Network response was not ok");
+            return res.json();
+          })
+          .then(products => {
+            let localProducts = getLocalProducts();
+            let merged = [...localProducts];
+            
+            products.forEach(p => {
+              if (!merged.find(lp => (lp.url && lp.url === p.url) || (lp.id && p.id && lp.id === p.id) || (lp.title && lp.title === p.title))) {
+                merged.push(p);
+              }
+            });
+            
+            renderProducts(merged);
+          })
+          .catch(err => {
+            console.log("Running in local mode, fetching from localStorage...");
+            renderProducts(getLocalProducts());
+          });
+      }
+
+      // Initialize auto-polling for users without Firebase config
+      setInterval(() => {
+        if (!window.firebaseInitializedSuccessfully) {
+           fallbackFetch();
+        }
+      }, 5000);
+
+      // Try Firebase Real-time Listener first
+      try {
+        if (!db) throw new Error("Firebase DB is undefined.");
+
+        const productsQuery = query(
+          collection(db, "products"),
+          orderBy("createdAt", "desc"),
+          limit(40)
+        );
+
+        onSnapshot(productsQuery, (snapshot) => {
+          window.firebaseInitializedSuccessfully = true;
+          let liveProducts = [];
+          snapshot.forEach((doc) => {
+            let data = doc.data();
+            if(!data.id) data.id = doc.id;
+            liveProducts.push(data);
           });
           
-          renderProducts(merged);
-        })
-        .catch(err => {
-          console.log("Running in local mode, fetching from localStorage...");
-          renderProducts(getLocalProducts());
+          if(liveProducts.length > 0) {
+            renderProducts(liveProducts);
+          } else {
+            fallbackFetch();
+          }
+        }, (error) => {
+          console.error("Firebase subscription error:", error);
+          fallbackFetch();
         });
+        
+      } catch(err) {
+        console.warn("Firebase init failed, using fallback polling:", err.message);
+        fallbackFetch();
+      }
     });
   </script>
 </body>
