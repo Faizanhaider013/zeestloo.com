@@ -1,46 +1,167 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Zestloo Admin — Product Dashboard</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,600&display=swap"
+    rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
   <style>
-    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #FAFAFB; }
-    .admin-container { max-width: 600px; margin: 4rem auto; padding: 2.5rem; background: #fff; border-radius: 24px; box-shadow: 0 12px 32px rgba(0,0,0,0.05); border: 1px solid #E5E7EB; }
-    .admin-title { font-family: 'Playfair Display', serif; font-size: 28px; margin-bottom: 2rem; text-align: center; color: #111; }
-    .result-box { display: none; margin-bottom: 2rem; padding: 1.5rem; background: #F0FDF4; border: 1px solid #86EFAC; border-radius: 16px; text-align: center; }
-    .result-link { font-size: 15px; color: #166534; word-break: break-all; margin-bottom: 1rem; font-weight: 600; padding: 0.85rem 1.2rem; background: white; border-radius: 8px; border: 1px dashed #4ADE80; display: inline-block; text-decoration: none; }
-    .tiny-label { font-size: 12px; color: #6B7280; font-weight: 600; margin-bottom: 6px; display: block; }
-    .input-wrap input, .input-wrap textarea { width: 100%; padding: 0.75rem; border: 1px solid #E5E7EB; border-radius: 10px; font-family: inherit; font-size: 14px; outline: none; box-sizing: border-box; }
-    .input-wrap input:focus, .input-wrap textarea:focus { border-color: #E65100; box-shadow: 0 0 0 3px rgba(230,81,0,0.08); }
-    .publish-btn { width:100%; padding:1.1rem; background:#E65100; color:white; border:none; border-radius:12px; cursor:pointer; font-weight:700; font-size:17px; box-shadow: 0 4px 16px rgba(230,81,0,0.3); transition: all 0.2s; margin-top: 0.5rem; }
-    .publish-btn:hover { background: #BF360C; }
-    .publish-btn:disabled { background: #9CA3AF; box-shadow: none; cursor: not-allowed; }
-    @keyframes fadeIn { from {opacity:0; transform:translateY(10px);} to {opacity:1; transform:translateY(0);} }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #FAFAFB;
+    }
+
+    .admin-container {
+      max-width: 600px;
+      margin: 4rem auto;
+      padding: 2.5rem;
+      background: #fff;
+      border-radius: 24px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.05);
+      border: 1px solid #E5E7EB;
+    }
+
+    .admin-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      margin-bottom: 2rem;
+      text-align: center;
+      color: #111;
+    }
+
+    .result-box {
+      display: none;
+      margin-bottom: 2rem;
+      padding: 1.5rem;
+      background: #F0FDF4;
+      border: 1px solid #86EFAC;
+      border-radius: 16px;
+      text-align: center;
+    }
+
+    .result-link {
+      font-size: 15px;
+      color: #166534;
+      word-break: break-all;
+      margin-bottom: 1rem;
+      font-weight: 600;
+      padding: 0.85rem 1.2rem;
+      background: white;
+      border-radius: 8px;
+      border: 1px dashed #4ADE80;
+      display: inline-block;
+      text-decoration: none;
+    }
+
+    .tiny-label {
+      font-size: 12px;
+      color: #6B7280;
+      font-weight: 600;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .input-wrap input,
+    .input-wrap textarea {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid #E5E7EB;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      box-sizing: border-box;
+    }
+
+    .input-wrap input:focus,
+    .input-wrap textarea:focus {
+      border-color: #E65100;
+      box-shadow: 0 0 0 3px rgba(230, 81, 0, 0.08);
+    }
+
+    .publish-btn {
+      width: 100%;
+      padding: 1.1rem;
+      background: #E65100;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 17px;
+      box-shadow: 0 4px 16px rgba(230, 81, 0, 0.3);
+      transition: all 0.2s;
+      margin-top: 0.5rem;
+    }
+
+    .publish-btn:hover {
+      background: #BF360C;
+    }
+
+    .publish-btn:disabled {
+      background: #9CA3AF;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
   </style>
 </head>
+
 <body>
+  <!-- ========== LOGIN OVERLAY ========== -->
+  <div id="loginOverlay" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #FAFAFB; z-index: 9999; display: flex; align-items: center; justify-content: center; flex-direction: column;">
+    <div style="background: white; padding: 2.5rem; border-radius: 24px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.05); border: 1px solid #E5E7EB; max-width: 400px; width: 90%; text-align: center;">
+      <h2 style="font-family: 'Playfair Display', serif; font-size: 24px; margin-bottom: 0.5rem; color: #111;">Admin Access</h2>
+      <p style="color: #6B7280; font-size: 14px; margin-bottom: 2rem;">Please enter the password to manage products.</p>
+      <div class="input-wrap" style="margin-bottom: 1.5rem; text-align: left;">
+        <input type="password" id="adminPassword" placeholder="Enter password..." />
+      </div>
+      <button id="loginBtn" class="publish-btn" style="margin-top: 0;">Login</button>
+      <p id="loginError" style="color: #DC2626; font-size: 14px; margin-top: 1rem; display: none;">Incorrect password. Please try again.</p>
+    </div>
+  </div>
+
   <!-- ========== SIMPLE ADMIN HEADER ========== -->
-  <header style="background: white; border-bottom: 1px solid var(--border); padding: 1.5rem 2rem; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.02);">
+  <header
+    style="background: white; border-bottom: 1px solid var(--border); padding: 1.5rem 2rem; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.02);">
     <div>
       <h2 style="margin:0; font-size:20px; color:#111; letter-spacing:-0.5px;">Zestloo Admin Dashboard</h2>
       <span style="font-size:12px; color:var(--text-3); font-weight:600; text-transform:uppercase;">Internal Tool</span>
     </div>
-    <a href="index.html" style="font-size: 14px; color: var(--amber); text-decoration: none; font-weight: 600; background: #FDF5FC; padding: 8px 16px; border-radius: 8px;">&larr; Back to Website</a>
+    <a href="index.html"
+      style="font-size: 14px; color: var(--amber); text-decoration: none; font-weight: 600; background: #FDF5FC; padding: 8px 16px; border-radius: 8px;">&larr;
+      Back to Website</a>
   </header>
 
   <div class="admin-container">
     <h1 class="admin-title">Publish a New Product</h1>
-    <p style="text-align:center; color:var(--text-2); font-size:14px; margin-bottom:2rem;">Fill in the product details below and click <strong>Publish</strong>. It will instantly appear on the storefront for everyone.</p>
+    <p style="text-align:center; color:var(--text-2); font-size:14px; margin-bottom:2rem;">Fill in the product details
+      below and click <strong>Publish</strong>. It will instantly appear on the storefront for everyone.</p>
 
     <!-- SUCCESS BANNER -->
     <div id="resultBox" class="result-box" style="display:none; margin-bottom:2rem;">
-      <p style="font-size:15px; color:#166534; margin-bottom:0.75rem; font-weight:700;">✅ Product published successfully!</p>
+      <p style="font-size:15px; color:#166534; margin-bottom:0.75rem; font-weight:700;">✅ Product published
+        successfully!</p>
       <a id="resultLink" href="index.html" class="result-link" target="_blank">View Storefront →</a>
-      <button id="copyBtn" class="copy-btn" style="width:100%; justify-content:center; padding:0.75rem; background:white; margin-top:0.5rem;">Copy Storefront Link</button>
+      <button id="copyBtn" class="copy-btn"
+        style="width:100%; justify-content:center; padding:0.75rem; background:white; margin-top:0.5rem;">Copy
+        Storefront Link</button>
     </div>
 
     <!-- PRODUCT FORM -->
@@ -51,21 +172,21 @@
           <input type="text" id="pTitle" placeholder="Enter product name..." />
         </div>
       </div>
-      
+
       <div class="form-group" style="margin-bottom: 1rem;">
         <label class="tiny-label">Affiliate / Buy Now Link (Required)</label>
         <div class="input-wrap">
           <input type="url" id="pUrl" placeholder="https://amazon.com/dp/..." />
         </div>
       </div>
-      
+
       <div class="form-group" style="margin-bottom: 1rem;">
         <label class="tiny-label">Product Image URL (Required)</label>
         <div class="input-wrap">
           <input type="url" id="pImg" placeholder="https://.../image.jpg" />
         </div>
       </div>
-      
+
       <div class="form-group" style="margin-bottom: 1.5rem;">
         <label class="tiny-label">Product Description (Optional)</label>
         <div class="input-wrap">
@@ -74,7 +195,14 @@
       </div>
 
       <button id="publishBtn" class="publish-btn">Publish Product to Website</button>
-      <div id="publishStatus" style="display:none; text-align:center; margin-top:1rem; font-size:14px; font-weight:600; color:#E65100;"></div>
+      <div id="publishStatus"
+        style="display:none; text-align:center; margin-top:1rem; font-size:14px; font-weight:600; color:#E65100;"></div>
+    </div>
+
+    <!-- ADMIN PRODUCT LIST -->
+    <div style="margin-top: 3rem;">
+      <h2 style="font-size: 18px; font-weight: 700; margin-bottom: 1rem; color: #111;">Manage Published Products</h2>
+      <div id="adminProductList" style="display: flex; flex-direction: column; gap: 0.5rem;"></div>
     </div>
   </div>
 
@@ -83,7 +211,7 @@
       <div class="f-footer-brand">
         <a href="index.html" class="f-footer-logo">
           <svg viewBox="0 0 24 24">
-            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1.5 14.5v-9l6 4.5-6 4.5z"/>
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1.5 14.5v-9l6 4.5-6 4.5z" />
           </svg>
           <div class="f-footer-logo-text-wrap">
             <span class="f-footer-logo-text"><span style="font-weight:700;">Zest</span>loo</span>
@@ -91,13 +219,16 @@
           </div>
         </a>
         <p class="f-footer-desc">
-          Unearth exceptional products and unbeatable deals. We meticulously handpick top-rated items so you can shop with ultimate confidence and ease.
+          Unearth exceptional products and unbeatable deals. We meticulously handpick top-rated items so you can shop
+          with ultimate confidence and ease.
         </p>
         <p class="f-footer-affiliate">
-          <strong>Affiliate Disclosure:</strong> We participate in affiliate marketing programs, including the Amazon Associates program, and may earn a commission from qualifying purchases at no additional cost to you. Product availability is subject to change.
+          <strong>Affiliate Disclosure:</strong> We participate in affiliate marketing programs, including the Amazon
+          Associates program, and may earn a commission from qualifying purchases at no additional cost to you. Product
+          availability is subject to change.
         </p>
       </div>
-      
+
       <div class="f-footer-col">
         <h4>Quick Links</h4>
         <ul>
@@ -116,19 +247,53 @@
         </ul>
       </div>
     </div>
-    
+
     <div class="f-footer-bottom">
       &copy; 2026 Zestloo. All rights reserved.
     </div>
   </footer>
 
   <script type="module">
-    import { db, collection, addDoc, serverTimestamp } from './firebase-config.js';
+    import { db, collection, addDoc, serverTimestamp, query, orderBy, limit, onSnapshot, doc, deleteDoc } from './firebase-config.js';
 
     const publishBtn = document.getElementById('publishBtn');
     const publishStatus = document.getElementById('publishStatus');
     const resultBox = document.getElementById('resultBox');
+    const adminProductList = document.getElementById('adminProductList');
 
+    // ==============================
+    // AUTHENTICATION LOGIC
+    // ==============================
+    const loginOverlay = document.getElementById('loginOverlay');
+    const loginBtn = document.getElementById('loginBtn');
+    const adminPassword = document.getElementById('adminPassword');
+    const loginError = document.getElementById('loginError');
+
+    // Simple client-side auth (Base64 encoded for basic obfuscation)
+    // Default password is 'admin123'
+    const ADMIN_SECRET = 'YWRtaW4xMjM=';
+
+    loginBtn.addEventListener('click', () => {
+      if (btoa(adminPassword.value) === ADMIN_SECRET) {
+        loginOverlay.style.display = 'none';
+        sessionStorage.setItem('isAdminLoggedIn', 'true');
+      } else {
+        loginError.style.display = 'block';
+      }
+    });
+
+    adminPassword.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') loginBtn.click();
+    });
+
+    // Check session on load
+    if (sessionStorage.getItem('isAdminLoggedIn') === 'true') {
+      loginOverlay.style.display = 'none';
+    }
+
+    // ==============================
+    // PUBLISH LOGIC
+    // ==============================
     publishBtn.addEventListener('click', async () => {
       const title = document.getElementById('pTitle').value.trim();
       const url   = document.getElementById('pUrl').value.trim();
@@ -142,7 +307,6 @@
         return;
       }
 
-      // Disable button while saving
       publishBtn.disabled = true;
       publishBtn.textContent = 'Publishing...';
       publishStatus.style.display = 'none';
@@ -150,13 +314,9 @@
 
       const product = {
         id: Math.random().toString(36).substr(2, 8),
-        title,
-        url,
-        img,
-        desc,
+        title, url, img, desc,
       };
 
-      // 1. Save to Firebase (cloud sync across all devices)
       let cloudSaved = false;
       if (db) {
         try {
@@ -167,21 +327,16 @@
         }
       }
 
-      // 2. Always save to localStorage as local cache/fallback
       try {
         let local = JSON.parse(localStorage.getItem('zestloo_products') || '[]');
-        local = local.filter(p => p.url !== product.url); // remove duplicate
+        local = local.filter(p => p.url !== product.url);
         local.unshift(product);
         local = local.slice(0, 40);
         localStorage.setItem('zestloo_products', JSON.stringify(local));
       } catch (e) {}
 
-      // 3. Show success UI
       const baseUrl = window.location.href.replace('admin.html', '');
-      const storefrontLink = baseUrl + 'index.html';
-      document.getElementById('resultLink').href = storefrontLink;
-      document.getElementById('resultLink').textContent = 'View Storefront →';
-
+      document.getElementById('resultLink').href = baseUrl + 'index.html';
       resultBox.style.display = 'block';
       resultBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
@@ -189,9 +344,8 @@
       publishStatus.style.color = '#166534';
       publishStatus.textContent = cloudSaved
         ? '✅ Product saved to cloud database — visible on all devices instantly!'
-        : '✅ Product saved locally. Open Storefront to see it. (Cloud sync pending)';
+        : '✅ Product saved locally. (Cloud sync pending)';
 
-      // Reset form
       publishBtn.disabled = false;
       publishBtn.textContent = 'Publish Another Product';
       document.getElementById('pTitle').value = '';
@@ -200,7 +354,60 @@
       document.getElementById('pDesc').value = '';
     });
 
-    // COPY BUTTON
+    // ==============================
+    // MANAGE / DELETE LOGIC
+    // ==============================
+    function renderAdminList(products) {
+      if (products.length === 0) {
+        adminProductList.innerHTML = '<div style="text-align:center; padding: 2rem; color: #9CA3AF; font-size: 14px;">No products found.</div>';
+        return;
+      }
+      adminProductList.innerHTML = products.map(p => `
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.75rem; background: #F9FAFB; border: 1px solid #E5E7EB; border-radius: 12px; gap: 1rem;">
+          <div style="display: flex; align-items: center; gap: 0.75rem; overflow: hidden;">
+            <img src="${p.img}" style="width: 40px; height: 40px; object-fit: cover; border-radius: 6px; flex-shrink: 0;" />
+            <span style="font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${p.title}</span>
+          </div>
+          <button onclick="window.deleteProduct('${p.docId}', '${p.url}')" style="background: #FEE2E2; color: #B91C1C; border: none; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;">Delete</button>
+        </div>
+      `).join('');
+    }
+
+    window.deleteProduct = async function(docId, productUrl) {
+      if (!confirm("Are you sure? This item will disappear from the website instantly.")) return;
+      if (db && docId !== 'undefined') {
+        try {
+          await deleteDoc(doc(db, "products", docId));
+          alert("Product removed from cloud.");
+        } catch (e) {
+          console.error("Delete failed:", e);
+        }
+      }
+      try {
+        let local = JSON.parse(localStorage.getItem('zestloo_products') || '[]');
+        local = local.filter(p => p.url !== productUrl);
+        localStorage.setItem('zestloo_products', JSON.stringify(local));
+        if (!window.firebaseInitializedSuccessfully) renderAdminList(local);
+      } catch (e) {}
+    };
+
+    try {
+      if (db) {
+        const q = query(collection(db, "products"), orderBy("createdAt", "desc"), limit(40));
+        onSnapshot(q, (snapshot) => {
+          window.firebaseInitializedSuccessfully = true;
+          let products = [];
+          snapshot.forEach((doc) => {
+            products.push({ ...doc.data(), docId: doc.id });
+          });
+          renderAdminList(products);
+        });
+      } else {
+        const local = JSON.parse(localStorage.getItem('zestloo_products') || '[]');
+        renderAdminList(local);
+      }
+    } catch (e) {}
+
     document.getElementById('copyBtn').addEventListener('click', function() {
       const link = document.getElementById('resultLink').href;
       navigator.clipboard.writeText(link).then(() => {
@@ -216,4 +423,5 @@
     });
   </script>
 </body>
+
 </html>
