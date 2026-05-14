@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blog - Zestloo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .blog-detail-container {
+      max-width: 800px;
+      margin: 4rem auto;
+      padding: 0 1.5rem;
+      animation: fadeIn 0.5s ease;
+    }
+    .blog-detail-header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+    .blog-detail-category {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--amber);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 1rem;
+      background: var(--amber-light);
+      padding: 4px 12px;
+      border-radius: 6px;
+    }
+    .blog-detail-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.5rem, 6vw, 3.5rem);
+      line-height: 1.1;
+      margin-bottom: 1.5rem;
+      color: #111;
+    }
+    .blog-detail-meta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5rem;
+      color: #6B7280;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .blog-detail-meta span {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .blog-detail-featured-img {
+      width: 100%;
+      height: auto;
+      border-radius: 24px;
+      margin-bottom: 3rem;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+    }
+    .blog-detail-content {
+      font-size: 18px;
+      line-height: 1.8;
+      color: #374151;
+    }
+    .blog-detail-content p {
+      margin-bottom: 1.5rem;
+    }
+    .blog-detail-content h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      margin: 2.5rem 0 1rem;
+      color: #111;
+    }
+    .blog-detail-content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 16px;
+      margin: 2rem 0;
+    }
+    .blog-share {
+      margin-top: 4rem;
+      padding-top: 2rem;
+      border-top: 1px solid #E5E7EB;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .share-buttons {
+      display: flex;
+      gap: 1rem;
+    }
+    .share-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid #E5E7EB;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .share-btn:hover {
+      background: var(--amber-light);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+    
+    #loader {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 60vh;
+    }
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid var(--amber);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+    @media (max-width: 600px) {
+      .blog-detail-title { font-size: 2rem; }
+      .blog-detail-meta { flex-direction: column; gap: 0.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========== HEADER ========== -->
+  <header class="f-header">
+    <div class="f-top">
+      <a href="index.html" class="f-logo">
+        <svg class="f-logo-icon" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1.5 14.5v-9l6 4.5-6 4.5z"/>
+        </svg>
+        <div class="f-logo-text-wrap">
+          <span class="f-logo-text"><span style="font-weight:700;">Zest</span>loo</span>
+          <span class="f-logo-sub">Jump to the Right Choice</span>
+        </div>
+      </a>
+      <div class="f-actions">
+        <a href="blogs.html" style="font-size: 14px; font-weight: 600; color: var(--amber); text-decoration: none;">View All Articles</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div id="loader">
+      <div class="spinner"></div>
+      <p style="margin-top: 1rem; color: #6B7280;">Loading article...</p>
+    </div>
+
+    <div id="blogContainer" class="blog-detail-container" style="display: none;">
+      <header class="blog-detail-header">
+        <span id="blogCategory" class="blog-detail-category">Category</span>
+        <h1 id="blogTitle" class="blog-detail-title">Loading...</h1>
+        <div class="blog-detail-meta">
+          <span id="blogAuthor">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            Author Name
+          </span>
+          <span id="blogDate">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            Date
+          </span>
+        </div>
+      </header>
+
+      <img id="blogFeaturedImg" src="" alt="" class="blog-detail-featured-img" />
+
+      <article id="blogContent" class="blog-detail-content">
+        <!-- Content will be injected here -->
+      </article>
+
+      <div class="blog-share">
+        <div style="font-weight: 700; color: #111;">Share this article</div>
+        <div class="share-buttons">
+          <div class="share-btn" title="Copy Link" onclick="copyArticleLink()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          </div>
+          <div class="share-btn" title="Share on Twitter" onclick="shareOnTwitter()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.84 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="f-dark-footer">
+    <div class="f-footer-container">
+      <div class="f-footer-brand">
+        <a href="index.html" class="f-footer-logo">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1.5 14.5v-9l6 4.5-6 4.5z"/>
+          </svg>
+          <div class="f-footer-logo-text-wrap">
+            <span class="f-footer-logo-text"><span style="font-weight:700;">Zest</span>loo</span>
+            <span class="f-footer-logo-sub">Jump to the Right Choice</span>
+          </div>
+        </a>
+        <p class="f-footer-desc">
+          Unearth exceptional products and unbeatable deals. We meticulously handpick top-rated items so you can shop with ultimate confidence and ease.
+        </p>
+      </div>
+      
+      <div class="f-footer-col">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="products.html">All Products</a></li>
+          <li><a href="blogs.html">Articles & Guides</a></li>
+          <li><a href="about.html">About Us</a></li>
+          <li><a href="contact.html">Contact Us</a></li>
+        </ul>
+      </div>
+
+      <div class="f-footer-col">
+        <h4>Legal</h4>
+        <ul>
+          <li><a href="terms.html">Terms & Conditions</a></li>
+          <li><a href="privacy.html">Privacy Policy</a></li>
+        </ul>
+      </div>
+    </div>
+    
+    <div class="f-footer-bottom">
+      &copy; 2026 Zestloo. All rights reserved.
+    </div>
+  </footer>
+
+  <script type="module">
+    import { db, collection, query, where, onSnapshot, limit } from './firebase-config.js';
+
+    async function loadBlog() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const slug = urlParams.get('slug');
+
+      if (!slug) {
+        window.location.href = 'blogs.html';
+        return;
+      }
+
+      const loader = document.getElementById('loader');
+      const container = document.getElementById('blogContainer');
+
+      try {
+        if (!db) {
+          console.error("Firebase not configured");
+          return;
+        }
+
+        const q = query(collection(db, "blogs"), where("slug", "==", slug), limit(1));
+        
+        onSnapshot(q, (snapshot) => {
+          if (snapshot.empty) {
+            container.innerHTML = `<div style="text-align:center; padding: 4rem;"><h2>Article Not Found</h2><p>The article you are looking for does not exist.</p><a href="blogs.html" class="cta-btn" style="display:inline-block; margin-top:2rem;">Back to Blog</a></div>`;
+            loader.style.display = 'none';
+            container.style.display = 'block';
+            return;
+          }
+
+          const blog = snapshot.docs[0].data();
+          
+          document.title = blog.title + " - Zestloo";
+          document.getElementById('blogTitle').textContent = blog.title;
+          document.getElementById('blogCategory').textContent = blog.category || 'General';
+          document.getElementById('blogAuthor').innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> ${blog.author || 'Zestloo Editor'}`;
+          
+          const date = blog.publishDate ? new Date(blog.publishDate) : new Date();
+          document.getElementById('blogDate').innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> ${date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}`;
+          
+          document.getElementById('blogFeaturedImg').src = blog.featuredImage;
+          document.getElementById('blogFeaturedImg').alt = blog.title;
+          document.getElementById('blogContent').innerHTML = blog.content;
+
+          loader.style.display = 'none';
+          container.style.display = 'block';
+        });
+
+      } catch (error) {
+        console.error("Error loading blog:", error);
+      }
+    }
+
+    window.copyArticleLink = function() {
+      navigator.clipboard.writeText(window.location.href).then(() => {
+        alert("Link copied to clipboard!");
+      });
+    };
+
+    window.shareOnTwitter = function() {
+      const title = document.getElementById('blogTitle').textContent;
+      const url = encodeURIComponent(window.location.href);
+      const twitterUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${url}`;
+      window.open(twitterUrl, '_blank');
+    };
+
+    loadBlog();
+  </script>
+</body>
+</html>

@@ -108,110 +108,19 @@
       </div>
     </section>
 
-    <!-- ========== ARTICLES SECTION (Always shown at bottom) ========== -->
+    <!-- ========== DYNAMIC ARTICLES SECTION ========== -->
     <section class="articles-section" id="articles" style="padding: 4rem 5%;">
       <div class="container" style="max-width:1400px; margin: 0 auto; padding:0;">
-        <h2 class="section-title" style="color:#51647A; font-weight:800;">More Recommendations You Might Like</h2>
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 3rem;">
+          <h2 class="section-title" style="margin: 0; color:#111; font-weight:800; text-align: left;">Latest Insights & Articles</h2>
+          <a href="blogs.html" style="color: var(--amber); font-weight: 700; text-decoration: none; font-size: 15px; display: flex; align-items: center; gap: 8px;">
+            View All Articles <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+        </div>
         
-        <div class="articles-grid">
-          <a href="article-sony.html" class="article-card">
-            <div class="article-img">
-              <img src="https://loremflickr.com/400/300/headphones,product" alt="Headphones" />
-            </div>
-            <div class="article-content">
-              <span class="article-category">Premium Audio</span>
-              <h3 class="article-title">Sony WH-1000XM5: The King of ANC</h3>
-              <p class="article-desc">Experience unparalleled noise cancellation and pristine audio quality with Sony's flagship over-ear headphones.</p>
-            </div>
-          </a>
-
-          <a href="article-wfh.html" class="article-card">
-            <div class="article-img">
-              <img src="https://loremflickr.com/400/300/workspace,desk" alt="Minimalist Workspace" />
-            </div>
-            <div class="article-content">
-              <span class="article-category">Productivity</span>
-              <h3 class="article-title">The Ultimate Minimalist WFH Setup</h3>
-              <p class="article-desc">Elevate your productivity with our curated list of sleek, ergonomic desk essentials that do not compromise on style.</p>
-            </div>
-          </a>
-
-          <a href="article-breville.html" class="article-card">
-            <div class="article-img">
-              <img src="https://loremflickr.com/400/300/espresso,machine" alt="Espresso Machine" />
-            </div>
-            <div class="article-content">
-              <span class="article-category">Home Barista</span>
-              <h3 class="article-title">Breville Barista Express Review</h3>
-              <p class="article-desc">Master third-wave specialty coffee at home. Here is exactly why the Barista Express remains the best machine for coffee lovers.</p>
-            </div>
-          </a>
-
-          <a href="article-hue.html" class="article-card">
-            <div class="article-img">
-              <img src="https://loremflickr.com/400/300/smart,lighting" alt="Smart Home Lighting" />
-            </div>
-            <div class="article-content">
-              <span class="article-category">Smart Home</span>
-              <h3 class="article-title">Transform Your Space with Philips Hue</h3>
-              <p class="article-desc">Discover how completely customizable smart ambient lighting can revolutionize the mood and aesthetics of your living spaces.</p>
-            </div>
-          </a>
-
-          <a href="article-serums.html" class="article-card">
-            <div class="article-img">
-              <img src="https://loremflickr.com/400/300/skincare,serum" alt="Luxury Skincare" />
-            </div>
-            <div class="article-content">
-              <span class="article-category">Beauty & Self-Care</span>
-              <h3 class="article-title">Dermatologist-Approved Night Serums</h3>
-              <p class="article-desc">Wake up to glowing skin. We meticulously tested the market's luxury skincare serums to find the absolute best formulations.</p>
-            </div>
-          </a>
-
-          <a href="article-keyboard.html" class="article-card">
-            <div class="article-img">
-              <img src="https://loremflickr.com/400/300/mechanical,keyboard" alt="Mechanical Keyboard" />
-            </div>
-            <div class="article-content">
-              <span class="article-category">Tech Enthusiast</span>
-              <h3 class="article-title">Why You Need a Custom Mechanical Keyboard</h3>
-              <p class="article-desc">Upgrade your typing experience. Our top picks for premium mechanical keyboards that deliver the perfect tactile feedback.</p>
-            </div>
-          </a>
-
-          <a href="article-luggage.html" class="article-card">
-            <div class="article-img">
-              <img src="https://loremflickr.com/400/300/luggage,suitcase" alt="Sleek Luggage" />
-            </div>
-            <div class="article-content">
-              <span class="article-category">Travel & Lifestyle</span>
-              <h3 class="article-title">The Best Carry-On Luggage for 2026</h3>
-              <p class="article-desc">Travel smarter with ultra-durable, intelligently designed hardshell cases that simultaneously maximize both space and style.</p>
-            </div>
-          </a>
-
-          <a href="article-airfryer.html" class="article-card">
-            <div class="article-img">
-              <img src="https://loremflickr.com/400/300/kitchen,oven" alt="Air Fryer in Kitchen" />
-            </div>
-            <div class="article-content">
-              <span class="article-category">Kitchen Gadgets</span>
-              <h3 class="article-title">Ninja Foodi Max: The Air Fryer Champion</h3>
-              <p class="article-desc">Crispy, healthy, and incredibly fast. Read our comprehensive hands-on review of the kitchen gadget everyone is talking about.</p>
-            </div>
-          </a>
-
-          <a href="article-ipad.html" class="article-card">
-            <div class="article-img">
-              <img src="https://loremflickr.com/400/300/ipad,tablet" alt="iPad Pro" />
-            </div>
-            <div class="article-content">
-              <span class="article-category">Computing</span>
-              <h3 class="article-title">iPad Pro M4: The Laptop Replacement?</h3>
-              <p class="article-desc">Incredible display, unmatched raw power. See exactly how the latest generation iPad Pro handles professional creative workflows.</p>
-            </div>
-          </a>
+        <div id="dynamicBlogsGrid" class="articles-grid">
+          <!-- Blogs will be injected here -->
+          <div style="grid-column: 1/-1; text-align: center; padding: 4rem; color: #9CA3AF;">Loading latest articles...</div>
         </div>
       </div>
     </section>
@@ -243,7 +152,7 @@
         <h4>Quick Links</h4>
         <ul>
           <li><a href="products.html">All Products</a></li>
-          <li><a href="index.html#articles">Articles & Guides</a></li>
+          <li><a href="blogs.html">Articles & Guides</a></li>
           <li><a href="about.html">About Us</a></li>
           <li><a href="contact.html">Contact Us</a></li>
         </ul>
@@ -435,6 +344,36 @@
       } catch(err) {
         console.warn("Firebase not available:", err.message);
         fallbackFetch();
+      }
+
+      // ==============================
+      // STEP 4: Fetch Latest Blogs
+      // ==============================
+      const blogsGrid = document.getElementById('dynamicBlogsGrid');
+      if (db) {
+        const blogsQuery = query(collection(db, "blogs"), orderBy("publishDate", "desc"), limit(6));
+        onSnapshot(blogsQuery, (snapshot) => {
+          if (snapshot.empty) {
+            blogsGrid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 4rem; color: #9CA3AF;">No articles published yet.</div>';
+            return;
+          }
+          
+          blogsGrid.innerHTML = snapshot.docs.map(doc => {
+            const blog = doc.data();
+            return `
+              <a href="blog.html?slug=${blog.slug}" class="article-card">
+                <div class="article-img">
+                  <img src="${blog.featuredImage}" alt="${blog.title}" loading="lazy" />
+                </div>
+                <div class="article-content">
+                  <span class="article-category">${blog.category || 'General'}</span>
+                  <h3 class="article-title">${blog.title}</h3>
+                  <p class="article-desc">${blog.excerpt || ''}</p>
+                </div>
+              </a>
+            `;
+          }).join('');
+        });
       }
 
       // STEP 3: Re-check localStorage every 3 seconds for same-device instant sync

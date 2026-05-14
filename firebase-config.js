@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-import { getFirestore, collection, addDoc, query, orderBy, limit, onSnapshot, serverTimestamp, doc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+import { getFirestore, collection, addDoc, query, orderBy, limit, onSnapshot, serverTimestamp, doc, deleteDoc, updateDoc, setDoc, getDocs, where } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
 // ==========================================
 // 🔥 FIREBASE CONFIGURATION NEEDED 🔥
@@ -35,4 +35,4 @@ try {
   console.error("Error initializing Firebase:", error);
 }
 
-export { db, collection, addDoc, query, orderBy, limit, onSnapshot, serverTimestamp, doc, deleteDoc };
+export { db, collection, addDoc, query, orderBy, limit, onSnapshot, serverTimestamp, doc, deleteDoc, updateDoc, setDoc, getDocs, where };

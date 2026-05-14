@@ -1,427 +1,396 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Zestloo Admin — Product Dashboard</title>
+  <title>Zestloo Admin — Dashboard</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,600&display=swap"
-    rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
+  <!-- Quill Editor -->
+  <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
   <style>
-    body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: #FAFAFB;
-    }
-
-    .admin-container {
-      max-width: 600px;
-      margin: 4rem auto;
-      padding: 2.5rem;
-      background: #fff;
-      border-radius: 24px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.05);
-      border: 1px solid #E5E7EB;
-    }
-
-    .admin-title {
-      font-family: 'Playfair Display', serif;
-      font-size: 28px;
-      margin-bottom: 2rem;
-      text-align: center;
-      color: #111;
-    }
-
-    .result-box {
-      display: none;
-      margin-bottom: 2rem;
-      padding: 1.5rem;
-      background: #F0FDF4;
-      border: 1px solid #86EFAC;
-      border-radius: 16px;
-      text-align: center;
-    }
-
-    .result-link {
-      font-size: 15px;
-      color: #166534;
-      word-break: break-all;
-      margin-bottom: 1rem;
-      font-weight: 600;
-      padding: 0.85rem 1.2rem;
-      background: white;
-      border-radius: 8px;
-      border: 1px dashed #4ADE80;
-      display: inline-block;
-      text-decoration: none;
-    }
-
-    .tiny-label {
-      font-size: 12px;
-      color: #6B7280;
-      font-weight: 600;
-      margin-bottom: 6px;
-      display: block;
-    }
-
-    .input-wrap input,
-    .input-wrap textarea {
-      width: 100%;
-      padding: 0.75rem;
-      border: 1px solid #E5E7EB;
-      border-radius: 10px;
-      font-family: inherit;
-      font-size: 14px;
-      outline: none;
-      box-sizing: border-box;
-    }
-
-    .input-wrap input:focus,
-    .input-wrap textarea:focus {
-      border-color: #E65100;
-      box-shadow: 0 0 0 3px rgba(230, 81, 0, 0.08);
-    }
-
-    .publish-btn {
-      width: 100%;
-      padding: 1.1rem;
-      background: #E65100;
-      color: white;
-      border: none;
-      border-radius: 12px;
-      cursor: pointer;
-      font-weight: 700;
-      font-size: 17px;
-      box-shadow: 0 4px 16px rgba(230, 81, 0, 0.3);
-      transition: all 0.2s;
-      margin-top: 0.5rem;
-    }
-
-    .publish-btn:hover {
-      background: #BF360C;
-    }
-
-    .publish-btn:disabled {
-      background: #9CA3AF;
-      box-shadow: none;
-      cursor: not-allowed;
-    }
-
-    @keyframes fadeIn {
-      from {
-        opacity: 0;
-        transform: translateY(10px);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #FAFAFB; }
+    .admin-layout { display: flex; min-height: 100vh; }
+    .admin-sidebar { width: 280px; background: white; border-right: 1px solid #E5E7EB; padding: 2rem 1.5rem; display: flex; flex-direction: column; position: fixed; height: 100vh; }
+    .admin-main { flex: 1; margin-left: 280px; padding: 2rem 3rem; }
+    
+    .nav-item { display: flex; align-items: center; gap: 12px; padding: 0.85rem 1rem; border-radius: 12px; color: #4B5563; text-decoration: none; font-weight: 600; transition: all 0.2s; margin-bottom: 0.5rem; cursor: pointer; border: none; background: transparent; width: 100%; text-align: left; font-size: 15px; }
+    .nav-item:hover { background: #F3F4F6; color: #111; }
+    .nav-item.active { background: var(--amber-light); color: var(--amber); }
+    
+    .admin-card { background: white; border-radius: 24px; padding: 2.5rem; border: 1px solid #E5E7EB; box-shadow: 0 4px 20px rgba(0,0,0,0.03); margin-bottom: 2rem; }
+    .card-title { font-family: 'Playfair Display', serif; font-size: 24px; margin-bottom: 2rem; color: #111; display: flex; align-items: center; justify-content: space-between; }
+    
+    .input-group { margin-bottom: 1.5rem; }
+    .label { font-size: 13px; font-weight: 700; color: #374151; margin-bottom: 8px; display: block; text-transform: uppercase; letter-spacing: 0.5px; }
+    .input-wrap input, .input-wrap select, .input-wrap textarea { width: 100%; padding: 0.85rem 1rem; border: 1.5px solid #E5E7EB; border-radius: 12px; font-family: inherit; font-size: 14px; transition: all 0.2s; }
+    .input-wrap input:focus { border-color: var(--amber); outline: none; box-shadow: 0 0 0 4px var(--amber-light); }
+    
+    #editor-container { height: 400px; border-radius: 0 0 12px 12px; }
+    .ql-toolbar { border-radius: 12px 12px 0 0; border-color: #E5E7EB !important; }
+    .ql-container { border-color: #E5E7EB !important; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 16px; }
+    
+    .primary-btn { background: var(--amber); color: white; border: none; padding: 1rem 2rem; border-radius: 12px; font-weight: 700; cursor: pointer; transition: all 0.2s; width: 100%; font-size: 16px; }
+    .primary-btn:hover { background: var(--amber-dark); transform: translateY(-1px); }
+    
+    .item-list { display: grid; gap: 1rem; }
+    .list-item { display: flex; align-items: center; justify-content: space-between; padding: 1rem; background: white; border: 1px solid #E5E7EB; border-radius: 16px; transition: all 0.2s; }
+    .list-item:hover { border-color: var(--amber); box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    
+    .login-overlay { position: fixed; inset: 0; background: #FAFAFB; z-index: 10000; display: flex; align-items: center; justify-content: center; }
+    
+    @media (max-width: 1024px) {
+      .admin-sidebar { width: 80px; padding: 2rem 0.5rem; }
+      .nav-text { display: none; }
+      .admin-main { margin-left: 80px; }
     }
   </style>
 </head>
-
 <body>
-  <!-- ========== LOGIN OVERLAY ========== -->
-  <div id="loginOverlay" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #FAFAFB; z-index: 9999; display: flex; align-items: center; justify-content: center; flex-direction: column;">
-    <div style="background: white; padding: 2.5rem; border-radius: 24px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.05); border: 1px solid #E5E7EB; max-width: 400px; width: 90%; text-align: center;">
-      <h2 style="font-family: 'Playfair Display', serif; font-size: 24px; margin-bottom: 0.5rem; color: #111;">Admin Access</h2>
-      <p style="color: #6B7280; font-size: 14px; margin-bottom: 2rem;">Please enter the password to manage products.</p>
-      <div class="input-wrap" style="margin-bottom: 1.5rem; text-align: left;">
-        <input type="password" id="adminPassword" placeholder="Enter password..." />
+
+  <!-- AUTH -->
+  <div id="loginOverlay" class="login-overlay">
+    <div style="background: white; padding: 3rem; border-radius: 32px; box-shadow: 0 20px 50px rgba(0,0,0,0.1); width: 100%; max-width: 400px; text-align: center;">
+      <h2 style="font-family: 'Playfair Display', serif; font-size: 28px; margin-bottom: 0.5rem;">Zestloo Admin</h2>
+      <p style="color: #6B7280; margin-bottom: 2rem;">Secure Access Only</p>
+      <div class="input-group" style="text-align: left;">
+        <label class="label">Password</label>
+        <div class="input-wrap">
+          <input type="password" id="adminPassword" placeholder="••••••••" />
+        </div>
       </div>
-      <button id="loginBtn" class="publish-btn" style="margin-top: 0;">Login</button>
-      <p id="loginError" style="color: #DC2626; font-size: 14px; margin-top: 1rem; display: none;">Incorrect password. Please try again.</p>
+      <button id="loginBtn" class="primary-btn">Login to Dashboard</button>
+      <p id="loginError" style="color: #DC2626; font-size: 14px; margin-top: 1rem; display: none;">Invalid credentials.</p>
     </div>
   </div>
 
-  <!-- ========== SIMPLE ADMIN HEADER ========== -->
-  <header
-    style="background: white; border-bottom: 1px solid var(--border); padding: 1.5rem 2rem; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.02);">
-    <div>
-      <h2 style="margin:0; font-size:20px; color:#111; letter-spacing:-0.5px;">Zestloo Admin Dashboard</h2>
-      <span style="font-size:12px; color:var(--text-3); font-weight:600; text-transform:uppercase;">Internal Tool</span>
-    </div>
-    <a href="index.html"
-      style="font-size: 14px; color: var(--amber); text-decoration: none; font-weight: 600; background: #FDF5FC; padding: 8px 16px; border-radius: 8px;">&larr;
-      Back to Website</a>
-  </header>
-
-  <div class="admin-container">
-    <h1 class="admin-title">Publish a New Product</h1>
-    <p style="text-align:center; color:var(--text-2); font-size:14px; margin-bottom:2rem;">Fill in the product details
-      below and click <strong>Publish</strong>. It will instantly appear on the storefront for everyone.</p>
-
-    <!-- SUCCESS BANNER -->
-    <div id="resultBox" class="result-box" style="display:none; margin-bottom:2rem;">
-      <p style="font-size:15px; color:#166534; margin-bottom:0.75rem; font-weight:700;">✅ Product published
-        successfully!</p>
-      <a id="resultLink" href="index.html" class="result-link" target="_blank">View Storefront →</a>
-      <button id="copyBtn" class="copy-btn"
-        style="width:100%; justify-content:center; padding:0.75rem; background:white; margin-top:0.5rem;">Copy
-        Storefront Link</button>
-    </div>
-
-    <!-- PRODUCT FORM -->
-    <div id="productForm">
-      <div class="form-group" style="margin-bottom: 1rem;">
-        <label class="tiny-label">Product Title (Required)</label>
-        <div class="input-wrap">
-          <input type="text" id="pTitle" placeholder="Enter product name..." />
-        </div>
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <div style="margin-bottom: 3rem; padding-left: 1rem;">
+        <span style="font-size: 24px; font-weight: 800; color: #111;">Zest<span style="color: var(--amber);">loo</span></span>
       </div>
-
-      <div class="form-group" style="margin-bottom: 1rem;">
-        <label class="tiny-label">Affiliate / Buy Now Link (Required)</label>
-        <div class="input-wrap">
-          <input type="url" id="pUrl" placeholder="https://amazon.com/dp/..." />
-        </div>
-      </div>
-
-      <div class="form-group" style="margin-bottom: 1rem;">
-        <label class="tiny-label">Product Image URL (Required)</label>
-        <div class="input-wrap">
-          <input type="url" id="pImg" placeholder="https://.../image.jpg" />
-        </div>
-      </div>
-
-      <div class="form-group" style="margin-bottom: 1.5rem;">
-        <label class="tiny-label">Product Description (Optional)</label>
-        <div class="input-wrap">
-          <textarea id="pDesc" rows="4" placeholder="Enter an optional product description..."></textarea>
-        </div>
-      </div>
-
-      <button id="publishBtn" class="publish-btn">Publish Product to Website</button>
-      <div id="publishStatus"
-        style="display:none; text-align:center; margin-top:1rem; font-size:14px; font-weight:600; color:#E65100;"></div>
-    </div>
-
-    <!-- ADMIN PRODUCT LIST -->
-    <div style="margin-top: 3rem;">
-      <h2 style="font-size: 18px; font-weight: 700; margin-bottom: 1rem; color: #111;">Manage Published Products</h2>
-      <div id="adminProductList" style="display: flex; flex-direction: column; gap: 0.5rem;"></div>
-    </div>
-  </div>
-
-  <footer class="f-dark-footer">
-    <div class="f-footer-container">
-      <div class="f-footer-brand">
-        <a href="index.html" class="f-footer-logo">
-          <svg viewBox="0 0 24 24">
-            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1.5 14.5v-9l6 4.5-6 4.5z" />
-          </svg>
-          <div class="f-footer-logo-text-wrap">
-            <span class="f-footer-logo-text"><span style="font-weight:700;">Zest</span>loo</span>
-            <span class="f-footer-logo-sub">Jump to the Right Choice</span>
-          </div>
+      <nav>
+        <button class="nav-item active" onclick="showTab('products')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span class="nav-text">Product Manager</span>
+        </button>
+        <button class="nav-item" onclick="showTab('blogs')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span class="nav-text">Blog Manager</span>
+        </button>
+      </nav>
+      <div style="margin-top: auto;">
+        <a href="index.html" class="nav-item" style="color: var(--amber);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          <span class="nav-text">View Website</span>
         </a>
-        <p class="f-footer-desc">
-          Unearth exceptional products and unbeatable deals. We meticulously handpick top-rated items so you can shop
-          with ultimate confidence and ease.
-        </p>
-        <p class="f-footer-affiliate">
-          <strong>Affiliate Disclosure:</strong> We participate in affiliate marketing programs, including the Amazon
-          Associates program, and may earn a commission from qualifying purchases at no additional cost to you. Product
-          availability is subject to change.
-        </p>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <!-- PRODUCTS TAB -->
+      <div id="productsTab" class="tab-content">
+        <div class="admin-card">
+          <h2 class="card-title">Add New Product</h2>
+          <div id="productForm">
+            <div class="input-group">
+              <label class="label">Product Title</label>
+              <div class="input-wrap"><input type="text" id="pTitle" placeholder="e.g. Sony WH-1000XM5" /></div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+              <div class="input-group">
+                <label class="label">Affiliate Link</label>
+                <div class="input-wrap"><input type="url" id="pUrl" placeholder="https://amazon.com/..." /></div>
+              </div>
+              <div class="input-group">
+                <label class="label">Image URL</label>
+                <div class="input-wrap"><input type="url" id="pImg" placeholder="https://..." /></div>
+              </div>
+            </div>
+            <div class="input-group">
+              <label class="label">Short Description</label>
+              <div class="input-wrap"><textarea id="pDesc" rows="3" placeholder="Briefly describe the product..."></textarea></div>
+            </div>
+            <button id="publishProductBtn" class="primary-btn">Publish Product</button>
+          </div>
+        </div>
+
+        <div class="admin-card">
+          <h2 class="card-title">Recent Products</h2>
+          <div id="productList" class="item-list">
+            <!-- Products injected here -->
+          </div>
+        </div>
       </div>
 
-      <div class="f-footer-col">
-        <h4>Quick Links</h4>
-        <ul>
-          <li><a href="products.html">All Products</a></li>
-          <li><a href="index.html#articles">Articles & Guides</a></li>
-          <li><a href="about.html">About Us</a></li>
-          <li><a href="contact.html">Contact Us</a></li>
-        </ul>
+      <!-- BLOGS TAB -->
+      <div id="blogsTab" class="tab-content" style="display: none;">
+        <div class="admin-card">
+          <h2 class="card-title" id="blogFormTitle">Write New Article</h2>
+          <div id="blogForm">
+            <input type="hidden" id="blogId" />
+            <div class="input-group">
+              <label class="label">Article Title</label>
+              <div class="input-wrap"><input type="text" id="bTitle" placeholder="Enter a catchy title..." onkeyup="autoGenerateSlug()" /></div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+              <div class="input-group">
+                <label class="label">SEO Slug</label>
+                <div class="input-wrap"><input type="text" id="bSlug" placeholder="best-headphones-2026" /></div>
+              </div>
+              <div class="input-group">
+                <label class="label">Category</label>
+                <div class="input-wrap">
+                  <select id="bCategory">
+                    <option value="Tech">Tech</option>
+                    <option value="Lifestyle">Lifestyle</option>
+                    <option value="Guides">Guides</option>
+                    <option value="Reviews">Reviews</option>
+                    <option value="Deals">Deals</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+              <div class="input-group">
+                <label class="label">Featured Image URL</label>
+                <div class="input-wrap"><input type="url" id="bImg" placeholder="https://..." /></div>
+              </div>
+              <div class="input-group">
+                <label class="label">Author Name</label>
+                <div class="input-wrap"><input type="text" id="bAuthor" value="Zestloo Editor" /></div>
+              </div>
+            </div>
+            <div class="input-group">
+              <label class="label">Short Summary (Excerpt)</label>
+              <div class="input-wrap"><textarea id="bExcerpt" rows="2" placeholder="Briefly summarize the article..."></textarea></div>
+            </div>
+            <div class="input-group">
+              <label class="label">Full Content</label>
+              <div id="editor-container"></div>
+            </div>
+            <div style="display: flex; gap: 1rem;">
+              <button id="publishBlogBtn" class="primary-btn">Publish Article</button>
+              <button id="cancelEditBtn" class="primary-btn" style="background: #9CA3AF; display: none;">Cancel Edit</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="admin-card">
+          <h2 class="card-title">Manage Articles</h2>
+          <div id="blogList" class="item-list">
+            <!-- Blogs injected here -->
+          </div>
+        </div>
       </div>
+    </main>
+  </div>
 
-      <div class="f-footer-col">
-        <h4>Legal</h4>
-        <ul>
-          <li><a href="terms.html">Terms & Conditions</a></li>
-          <li><a href="privacy.html">Privacy Policy</a></li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="f-footer-bottom">
-      &copy; 2026 Zestloo. All rights reserved.
-    </div>
-  </footer>
-
+  <script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
   <script type="module">
-    import { db, collection, addDoc, serverTimestamp, query, orderBy, limit, onSnapshot, doc, deleteDoc } from './firebase-config.js';
+    import { db, collection, addDoc, serverTimestamp, query, orderBy, limit, onSnapshot, doc, deleteDoc, updateDoc, setDoc } from './firebase-config.js';
 
-    const publishBtn = document.getElementById('publishBtn');
-    const publishStatus = document.getElementById('publishStatus');
-    const resultBox = document.getElementById('resultBox');
-    const adminProductList = document.getElementById('adminProductList');
-
-    // ==============================
-    // AUTHENTICATION LOGIC
-    // ==============================
-    const loginOverlay = document.getElementById('loginOverlay');
-    const loginBtn = document.getElementById('loginBtn');
-    const adminPassword = document.getElementById('adminPassword');
-    const loginError = document.getElementById('loginError');
-
-    // Simple client-side auth (Base64 encoded for basic obfuscation)
-    // Default password is 'admin123'
-    const ADMIN_SECRET = 'YWRtaW4xMjM=';
-
-    loginBtn.addEventListener('click', () => {
-      if (btoa(adminPassword.value) === ADMIN_SECRET) {
-        loginOverlay.style.display = 'none';
-        sessionStorage.setItem('isAdminLoggedIn', 'true');
-      } else {
-        loginError.style.display = 'block';
+    // Initialize Quill
+    const quill = new Quill('#editor-container', {
+      theme: 'snow',
+      modules: {
+        toolbar: [
+          [{ 'header': [1, 2, 3, false] }],
+          ['bold', 'italic', 'underline', 'strike'],
+          ['link', 'image', 'blockquote', 'code-block'],
+          [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+          ['clean']
+        ]
       }
     });
 
-    adminPassword.addEventListener('keypress', (e) => {
-      if (e.key === 'Enter') loginBtn.click();
-    });
-
-    // Check session on load
-    if (sessionStorage.getItem('isAdminLoggedIn') === 'true') {
-      loginOverlay.style.display = 'none';
+    // ==============================
+    // TAB LOGIC
+    // ==============================
+    window.showTab = function(tab) {
+      document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
+      document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+      document.getElementById(tab + 'Tab').style.display = 'block';
+      event.currentTarget.classList.add('active');
     }
 
     // ==============================
-    // PUBLISH LOGIC
+    // AUTH LOGIC
     // ==============================
-    publishBtn.addEventListener('click', async () => {
-      const title = document.getElementById('pTitle').value.trim();
-      const url   = document.getElementById('pUrl').value.trim();
-      const img   = document.getElementById('pImg').value.trim();
-      const desc  = document.getElementById('pDesc').value.trim();
+    const loginOverlay = document.getElementById('loginOverlay');
+    const ADMIN_SECRET = 'YWRtaW4xMjM='; // Base64 for 'admin123'
+    
+    document.getElementById('loginBtn').onclick = () => {
+      const pass = document.getElementById('adminPassword').value;
+      if (btoa(pass) === ADMIN_SECRET) {
+        loginOverlay.style.display = 'none';
+        sessionStorage.setItem('isAdminLoggedIn', 'true');
+      } else {
+        document.getElementById('loginError').style.display = 'block';
+      }
+    };
+    if (sessionStorage.getItem('isAdminLoggedIn') === 'true') loginOverlay.style.display = 'none';
 
-      if (!title || !url || !img) {
-        publishStatus.style.display = 'block';
-        publishStatus.style.color = '#DC2626';
-        publishStatus.textContent = '⚠ Please fill in Product Title, Affiliate Link, and Image URL.';
+    // ==============================
+    // BLOG LOGIC
+    // ==============================
+    window.autoGenerateSlug = function() {
+      const title = document.getElementById('bTitle').value;
+      const slug = title.toLowerCase()
+        .replace(/[^\w ]+/g, '')
+        .replace(/ +/g, '-');
+      document.getElementById('bSlug').value = slug;
+    }
+
+    const publishBlogBtn = document.getElementById('publishBlogBtn');
+    const cancelEditBtn = document.getElementById('cancelEditBtn');
+
+    publishBlogBtn.onclick = async () => {
+      const id = document.getElementById('blogId').value;
+      const title = document.getElementById('bTitle').value.trim();
+      const slug = document.getElementById('bSlug').value.trim();
+      const content = quill.root.innerHTML;
+      const excerpt = document.getElementById('bExcerpt').value.trim();
+      const category = document.getElementById('bCategory').value;
+      const featuredImage = document.getElementById('bImg').value.trim();
+      const author = document.getElementById('bAuthor').value.trim();
+
+      if (!title || !slug || !content) {
+        alert("Please fill in Title, Slug, and Content.");
         return;
       }
 
-      publishBtn.disabled = true;
-      publishBtn.textContent = 'Publishing...';
-      publishStatus.style.display = 'none';
-      resultBox.style.display = 'none';
+      publishBlogBtn.disabled = true;
+      publishBlogBtn.textContent = 'Saving...';
 
-      const product = {
-        id: Math.random().toString(36).substr(2, 8),
-        title, url, img, desc,
+      const blogData = {
+        title, slug, content, excerpt, category, featuredImage, author,
+        updatedAt: serverTimestamp()
       };
 
-      let cloudSaved = false;
-      if (db) {
-        try {
-          await addDoc(collection(db, 'products'), { ...product, createdAt: serverTimestamp() });
-          cloudSaved = true;
-        } catch (e) {
-          console.error('Firebase save failed:', e);
-        }
-      }
-
       try {
-        let local = JSON.parse(localStorage.getItem('zestloo_products') || '[]');
-        local = local.filter(p => p.url !== product.url);
-        local.unshift(product);
-        local = local.slice(0, 40);
-        localStorage.setItem('zestloo_products', JSON.stringify(local));
-      } catch (e) {}
+        if (id) {
+          await updateDoc(doc(db, "blogs", id), blogData);
+          alert("Article updated!");
+        } else {
+          blogData.publishDate = new Date().toISOString();
+          await addDoc(collection(db, "blogs"), blogData);
+          alert("Article published!");
+        }
+        resetBlogForm();
+      } catch (e) {
+        console.error(e);
+        alert("Error saving article.");
+      }
+      publishBlogBtn.disabled = false;
+      publishBlogBtn.textContent = 'Publish Article';
+    };
 
-      const baseUrl = window.location.href.replace('admin.html', '');
-      document.getElementById('resultLink').href = baseUrl + 'index.html';
-      resultBox.style.display = 'block';
-      resultBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    function resetBlogForm() {
+      document.getElementById('blogId').value = '';
+      document.getElementById('bTitle').value = '';
+      document.getElementById('bSlug').value = '';
+      document.getElementById('bExcerpt').value = '';
+      document.getElementById('bImg').value = '';
+      quill.setContents([]);
+      document.getElementById('blogFormTitle').textContent = 'Write New Article';
+      cancelEditBtn.style.display = 'none';
+      publishBlogBtn.textContent = 'Publish Article';
+    }
 
-      publishStatus.style.display = 'block';
-      publishStatus.style.color = '#166534';
-      publishStatus.textContent = cloudSaved
-        ? '✅ Product saved to cloud database — visible on all devices instantly!'
-        : '✅ Product saved locally. (Cloud sync pending)';
+    cancelEditBtn.onclick = resetBlogForm;
 
-      publishBtn.disabled = false;
-      publishBtn.textContent = 'Publish Another Product';
+    window.editBlog = (id, data) => {
+      document.getElementById('blogId').value = id;
+      document.getElementById('bTitle').value = data.title;
+      document.getElementById('bSlug').value = data.slug;
+      document.getElementById('bExcerpt').value = data.excerpt;
+      document.getElementById('bImg').value = data.featuredImage;
+      document.getElementById('bCategory').value = data.category;
+      document.getElementById('bAuthor').value = data.author;
+      quill.root.innerHTML = data.content;
+      document.getElementById('blogFormTitle').textContent = 'Edit Article';
+      cancelEditBtn.style.display = 'inline-block';
+      publishBlogBtn.textContent = 'Update Article';
+      document.getElementById('blogForm').scrollIntoView({ behavior: 'smooth' });
+    };
+
+    window.deleteBlog = async (id) => {
+      if (confirm("Delete this article permanently?")) {
+        await deleteDoc(doc(db, "blogs", id));
+      }
+    };
+
+    // Listen for Blogs
+    if (db) {
+      onSnapshot(query(collection(db, "blogs"), orderBy("updatedAt", "desc")), (snap) => {
+        const list = document.getElementById('blogList');
+        list.innerHTML = snap.docs.map(doc => {
+          const d = doc.data();
+          return `
+            <div class="list-item">
+              <div style="display:flex; align-items:center; gap:1rem; overflow:hidden;">
+                <img src="${d.featuredImage}" style="width:50px; height:50px; border-radius:8px; object-fit:cover;" />
+                <div style="overflow:hidden;">
+                  <div style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${d.title}</div>
+                  <div style="font-size:12px; color:#6B7280;">/${d.slug} • ${d.category}</div>
+                </div>
+              </div>
+              <div style="display:flex; gap:0.5rem;">
+                <button onclick='editBlog("${doc.id}", ${JSON.stringify(d).replace(/'/g, "&apos;")})' style="background:#F3F4F6; border:none; padding:6px 12px; border-radius:8px; cursor:pointer; font-weight:600;">Edit</button>
+                <button onclick='deleteBlog("${doc.id}")' style="background:#FEE2E2; color:#B91C1C; border:none; padding:6px 12px; border-radius:8px; cursor:pointer; font-weight:600;">Delete</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      });
+    }
+
+    // ==============================
+    // PRODUCT LOGIC (Legacy Sync)
+    // ==============================
+    const publishProductBtn = document.getElementById('publishProductBtn');
+    publishProductBtn.onclick = async () => {
+      const title = document.getElementById('pTitle').value.trim();
+      const url = document.getElementById('pUrl').value.trim();
+      const img = document.getElementById('pImg').value.trim();
+      const desc = document.getElementById('pDesc').value.trim();
+
+      if (!title || !url || !img) return alert("Fill required fields.");
+
+      await addDoc(collection(db, "products"), {
+        title, url, img, desc, createdAt: serverTimestamp()
+      });
+      
       document.getElementById('pTitle').value = '';
       document.getElementById('pUrl').value = '';
       document.getElementById('pImg').value = '';
       document.getElementById('pDesc').value = '';
-    });
-
-    // ==============================
-    // MANAGE / DELETE LOGIC
-    // ==============================
-    function renderAdminList(products) {
-      if (products.length === 0) {
-        adminProductList.innerHTML = '<div style="text-align:center; padding: 2rem; color: #9CA3AF; font-size: 14px;">No products found.</div>';
-        return;
-      }
-      adminProductList.innerHTML = products.map(p => `
-        <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.75rem; background: #F9FAFB; border: 1px solid #E5E7EB; border-radius: 12px; gap: 1rem;">
-          <div style="display: flex; align-items: center; gap: 0.75rem; overflow: hidden;">
-            <img src="${p.img}" style="width: 40px; height: 40px; object-fit: cover; border-radius: 6px; flex-shrink: 0;" />
-            <span style="font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${p.title}</span>
-          </div>
-          <button onclick="window.deleteProduct('${p.docId}', '${p.url}')" style="background: #FEE2E2; color: #B91C1C; border: none; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;">Delete</button>
-        </div>
-      `).join('');
-    }
-
-    window.deleteProduct = async function(docId, productUrl) {
-      if (!confirm("Are you sure? This item will disappear from the website instantly.")) return;
-      if (db && docId !== 'undefined') {
-        try {
-          await deleteDoc(doc(db, "products", docId));
-          alert("Product removed from cloud.");
-        } catch (e) {
-          console.error("Delete failed:", e);
-        }
-      }
-      try {
-        let local = JSON.parse(localStorage.getItem('zestloo_products') || '[]');
-        local = local.filter(p => p.url !== productUrl);
-        localStorage.setItem('zestloo_products', JSON.stringify(local));
-        if (!window.firebaseInitializedSuccessfully) renderAdminList(local);
-      } catch (e) {}
+      alert("Product Published!");
     };
 
-    try {
-      if (db) {
-        const q = query(collection(db, "products"), orderBy("createdAt", "desc"), limit(40));
-        onSnapshot(q, (snapshot) => {
-          window.firebaseInitializedSuccessfully = true;
-          let products = [];
-          snapshot.forEach((doc) => {
-            products.push({ ...doc.data(), docId: doc.id });
-          });
-          renderAdminList(products);
-        });
-      } else {
-        const local = JSON.parse(localStorage.getItem('zestloo_products') || '[]');
-        renderAdminList(local);
-      }
-    } catch (e) {}
+    window.deleteProduct = async (id) => {
+      if (confirm("Delete product?")) await deleteDoc(doc(db, "products", id));
+    };
 
-    document.getElementById('copyBtn').addEventListener('click', function() {
-      const link = document.getElementById('resultLink').href;
-      navigator.clipboard.writeText(link).then(() => {
-        this.textContent = 'Copied!';
-        this.style.background = '#DCFCE7';
-        this.style.color = '#166534';
-        setTimeout(() => {
-          this.textContent = 'Copy Storefront Link';
-          this.style.background = 'white';
-          this.style.color = '';
-        }, 2000);
+    if (db) {
+      onSnapshot(query(collection(db, "products"), orderBy("createdAt", "desc"), limit(20)), (snap) => {
+        const list = document.getElementById('productList');
+        list.innerHTML = snap.docs.map(doc => {
+          const d = doc.data();
+          return `
+            <div class="list-item">
+              <div style="display:flex; align-items:center; gap:1rem;">
+                <img src="${d.img}" style="width:40px; height:40px; border-radius:6px; object-fit:cover;" />
+                <span style="font-weight:600;">${d.title}</span>
+              </div>
+              <button onclick='deleteProduct("${doc.id}")' style="background:#FEE2E2; color:#B91C1C; border:none; padding:6px 12px; border-radius:8px; cursor:pointer; font-weight:600;">Delete</button>
+            </div>
+          `;
+        }).join('');
       });
-    });
+    }
   </script>
 </body>
-
 </html>
